@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LHR Daily Progress — IT Executive Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>M&amp;P IT LHR — Executive Operations Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -14,35 +14,92 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <style>
-    body { font-family: 'Inter', sans-serif; background: #0a0d12; color: #f1f5f9; }
-    .card { background: #121720; border: 1px solid #1e293b; border-radius: 14px; }
-    .gold { color: #f59e0b; }
-    .btn-gold { background: #f59e0b; color: #0a0d12; font-weight: 600; }
-    .btn-gold:hover { background: #d97706; }
+    :root {
+      --mp-orange: #f16522;
+      --mp-orange-hover: #d85315;
+      --mp-grey: #6d6e71;
+      --bg-base: #0b0f14;
+      --bg-card: #121821;
+      --border-subtle: #1f2937;
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, #18202c 0%, var(--bg-base) 45%);
+      color: #f8fafc;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.6);
+    }
+    .mp-accent { color: var(--mp-orange); }
+    .mp-bg-soft { background: rgba(241, 101, 34, 0.12); border-color: rgba(241, 101, 34, 0.35); color: #fb923c; }
+    .btn-mp {
+      background: var(--mp-orange);
+      color: #ffffff;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .btn-mp:hover {
+      background: var(--mp-orange-hover);
+      box-shadow: 0 4px 14px rgba(241, 101, 34, 0.35);
+    }
+    .input-mp {
+      background: #0b0f14;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+      transition: border-color 0.15s ease;
+    }
+    .input-mp:focus {
+      outline: none;
+      border-color: var(--mp-orange);
+      box-shadow: 0 0 0 2px rgba(241, 101, 34, 0.18);
+    }
+    .mp-logo-badge {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8">
 
   <!-- ================= LOGIN SCREEN ================= -->
-  <div id="loginScreen" class="min-h-[85vh] flex items-center justify-center">
-    <div class="card p-8 w-full max-w-md space-y-5">
-      <div class="text-center">
-        <h1 class="text-2xl font-bold tracking-tight">LHR <span class="gold">Daily Progress</span></h1>
-        <p class="text-sm text-slate-400 mt-1">IT Operations, Tasks, Emails & Expense Portal</p>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="text-xs text-slate-400">Official Email</label>
-          <input id="loginEmail" type="email" placeholder="faraz.nadeem@mulphilog.com" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+  <div id="loginScreen" class="min-h-[88vh] flex items-center justify-center">
+    <div class="card p-8 w-full max-w-md space-y-6 border-t-4 border-t-[#f16522]">
+      <div class="text-center space-y-3">
+        <!-- M&P Muller & Phipps Logo -->
+        <div class="mp-logo-badge mx-auto shadow-sm">
+          <svg width="168" height="44" viewBox="0 0 240 62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="M&amp;P Muller &amp; Phipps Logo">
+            <text x="0" y="38" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" fill="#6D6E71" letter-spacing="-2">M</text>
+            <text x="38" y="38" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="42" fill="#FFFFFF" stroke="#6D6E71" stroke-width="1.2">&amp;</text>
+            <text x="66" y="38" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" fill="#F16522" letter-spacing="-1">P</text>
+            <rect x="0" y="42" width="128" height="2" fill="#F16522" opacity="0.25"/>
+            <text x="1" y="57" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="11.5" fill="#6D6E71" letter-spacing="1.6">MULLER &amp; PHIPPS</text>
+          </svg>
         </div>
         <div>
-          <label class="text-xs text-slate-400">Password</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+          <h1 class="text-xl font-bold tracking-tight text-white">M&amp;P <span class="mp-accent">IT LHR</span></h1>
+          <p class="text-xs text-slate-400 mt-1">Daily Progress, Task Management &amp; Expense Portal</p>
         </div>
       </div>
-      <p id="loginError" class="text-xs text-rose-400 hidden"></p>
-      <button onclick="loginUser()" class="btn-gold w-full py-2.5 rounded-lg text-sm">Sign In</button>
-      <p class="text-[11px] text-center text-slate-500">Firebase Project: dashboard-8c35a</p>
+      <div class="space-y-3.5">
+        <div>
+          <label class="text-xs font-medium text-slate-300">Corporate Email</label>
+          <input id="loginEmail" type="email" placeholder="name@mulphilog.com" class="input-mp w-full mt-1 rounded-lg px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-medium text-slate-300">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" class="input-mp w-full mt-1 rounded-lg px-3.5 py-2.5 text-sm">
+        </div>
+      </div>
+      <p id="loginError" class="text-xs text-rose-400 hidden bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2"></p>
+      <button onclick="loginUser()" class="btn-mp w-full py-2.5 rounded-lg text-sm">Sign In to Portal</button>
+      <p class="text-[11px] text-center text-slate-500">Secured by Firebase • M&amp;P Express Logistics IT</p>
     </div>
   </div>
 
@@ -50,15 +107,26 @@
   <div id="appScreen" class="hidden max-w-7xl mx-auto space-y-6">
 
     <!-- Top Header -->
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 card p-5">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight">LHR <span class="gold">Daily Progress</span></h1>
-        <p id="userMeta" class="text-xs text-slate-400 mt-1">Logged in</p>
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 card p-5 border-l-4 border-l-[#f16522]">
+      <div class="flex items-center gap-4">
+        <div class="mp-logo-badge shrink-0 hidden sm:inline-flex">
+          <svg width="118" height="32" viewBox="0 0 240 62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="M&amp;P Logo">
+            <text x="0" y="38" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" fill="#6D6E71" letter-spacing="-2">M</text>
+            <text x="38" y="38" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="42" fill="#FFFFFF" stroke="#6D6E71" stroke-width="1.2">&amp;</text>
+            <text x="66" y="38" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="44" fill="#F16522" letter-spacing="-1">P</text>
+            <text x="1" y="57" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="11.5" fill="#6D6E71" letter-spacing="1.6">MULLER &amp; PHIPPS</text>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight text-white">M&amp;P <span class="mp-accent">IT LHR</span> <span class="text-slate-400 font-medium text-base md:text-lg">| Daily Progress</span></h1>
+          <p id="userMeta" class="text-xs text-slate-400 mt-0.5">Authenticated</p>
+        </div>
       </div>
+
       <div class="flex flex-wrap items-center gap-2.5">
-        <span id="roleBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">ROLE</span>
-        <input id="monthFilter" type="month" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-2 text-slate-200">
-        <select id="regionFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-xs rounded-lg px-3 py-2 text-slate-200">
+        <span id="roleBadge" class="text-xs px-3 py-1.5 rounded-full border mp-bg-soft font-semibold tracking-wide">ROLE</span>
+        <input id="monthFilter" type="month" onchange="renderAll()" class="input-mp text-xs rounded-lg px-3 py-2">
+        <select id="regionFilter" onchange="renderAll()" class="input-mp text-xs rounded-lg px-3 py-2">
           <option value="ALL">All Regions</option>
           <option value="Central (Lahore)">Central (Lahore)</option>
           <option value="North (Islamabad)">North (Islamabad)</option>
@@ -66,70 +134,74 @@
           <option value="East (Multan)">East (Multan)</option>
           <option value="West (Peshawar)">West (Peshawar)</option>
         </select>
-        <button id="pdfBtn" onclick="downloadMonthlyPDF()" class="btn-gold text-xs px-3.5 py-2 rounded-lg">Download Monthly PDF</button>
-        <button id="exportBtn" onclick="exportRegionCSV()" class="text-xs px-3 py-2 rounded-lg border border-amber-500/40 text-amber-400 hover:bg-amber-500/10">CSV</button>
-        <button onclick="logoutUser()" class="text-xs px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800">Logout</button>
+        <button id="pdfBtn" onclick="downloadMonthlyPDF()" class="btn-mp text-xs px-3.5 py-2 rounded-lg">Download PDF Report</button>
+        <button id="exportBtn" onclick="exportRegionCSV()" class="text-xs px-3 py-2 rounded-lg border border-[#f16522]/40 text-orange-300 hover:bg-[#f16522]/10 font-medium">Export CSV</button>
+        <button onclick="logoutUser()" class="text-xs px-3 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 font-medium">Sign Out</button>
       </div>
     </div>
 
     <!-- KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="card p-5">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Month Expenses</p>
-        <h2 id="kpiTotalExp" class="text-2xl font-bold mt-2 gold">Rs. 0</h2>
+      <div class="card p-5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-[#f16522]"></div>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Monthly Expenses</p>
+        <h2 id="kpiTotalExp" class="text-2xl font-bold mt-2 mp-accent">Rs. 0</h2>
       </div>
-      <div class="card p-5">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Pending Approvals</p>
+      <div class="card p-5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-rose-500"></div>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Pending Approvals</p>
         <h2 id="kpiPendingExp" class="text-2xl font-bold mt-2 text-rose-400">0</h2>
       </div>
-      <div class="card p-5">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Active Tasks</p>
+      <div class="card p-5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-sky-500"></div>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Active Tasks</p>
         <h2 id="kpiActiveTasks" class="text-2xl font-bold mt-2 text-sky-400">0</h2>
       </div>
-      <div class="card p-5">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Completed Tasks</p>
+      <div class="card p-5 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1 h-full bg-emerald-500"></div>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Completed Tasks</p>
         <h2 id="kpiDoneTasks" class="text-2xl font-bold mt-2 text-emerald-400">0</h2>
       </div>
     </div>
 
-    <!-- Executive Summary & Boss Comment Box -->
+    <!-- Executive Summary & Management Remarks -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <div class="card p-5 lg:col-span-2 space-y-2">
+      <div class="card p-5 lg:col-span-2 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-semibold gold">Executive Summary (Selected Month)</h3>
-          <span id="summaryDateLabel" class="text-xs text-slate-400"></span>
+          <h3 class="text-sm font-bold uppercase tracking-wider mp-accent">Executive Summary</h3>
+          <span id="summaryDateLabel" class="text-xs px-2.5 py-1 rounded bg-slate-800/80 text-slate-300 font-medium"></span>
         </div>
         <p id="execSummaryText" class="text-sm text-slate-300 leading-relaxed"></p>
       </div>
-      <div class="card p-5 space-y-3 border-amber-500/30">
-        <h3 class="text-base font-semibold gold">Boss Comment / Remarks</h3>
-        <div id="latestBossComment" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-lg p-3 min-h-[56px]">
-          Abhi koi comment save nahi hua.
+      <div class="card p-5 space-y-3 border-[#f16522]/30">
+        <h3 class="text-sm font-bold uppercase tracking-wider mp-accent">Management Remarks</h3>
+        <div id="latestBossComment" class="text-xs text-slate-300 bg-[#0b0f14] border border-slate-800 rounded-lg p-3 min-h-[60px] leading-relaxed">
+          No management remarks posted yet.
         </div>
         <div id="bossCommentForm" class="hidden space-y-2">
-          <textarea id="bossCommentInput" rows="2" placeholder="Apna comment ya instruction likhein..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs focus:outline-none focus:border-amber-500"></textarea>
-          <button onclick="saveBossComment()" class="btn-gold w-full py-2 rounded-lg text-xs">Save Comment</button>
+          <textarea id="bossCommentInput" rows="2" placeholder="Enter executive remark or directive..." class="input-mp w-full rounded-lg p-2.5 text-xs"></textarea>
+          <button onclick="saveBossComment()" class="btn-mp w-full py-2 rounded-lg text-xs">Post Remark</button>
         </div>
       </div>
     </div>
 
     <!-- Admin Panel: Create Users (Visible ONLY to Admin) -->
-    <div id="adminPanel" class="hidden card p-5 space-y-4 border-amber-500/30">
+    <div id="adminPanel" class="hidden card p-5 space-y-4 border-[#f16522]/30">
       <div>
-        <h3 class="text-base font-semibold gold">Admin — Create User & Assign Role</h3>
-        <p class="text-xs text-slate-400">Admin apna session lose kiye baghair Sr Manager IT, AM IT, SSE IT aur Boss (view only) accounts bana sakta hai.</p>
+        <h3 class="text-sm font-bold uppercase tracking-wider mp-accent">Admin — User &amp; Role Provisioning</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Create Sr Manager IT, AM IT, SSE IT, or Executive View-Only accounts without ending your current session.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-        <input id="newName" type="text" placeholder="Full Name" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-        <input id="newEmail" type="email" placeholder="Email" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-        <input id="newPass" type="text" placeholder="Password (6+ chars)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-        <select id="newRole" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+        <input id="newName" type="text" placeholder="Full Name" class="input-mp rounded-lg px-3 py-2 text-xs">
+        <input id="newEmail" type="email" placeholder="Corporate Email" class="input-mp rounded-lg px-3 py-2 text-xs">
+        <input id="newPass" type="text" placeholder="Password (6+ chars)" class="input-mp rounded-lg px-3 py-2 text-xs">
+        <select id="newRole" class="input-mp rounded-lg px-3 py-2 text-xs">
           <option value="Sr Manager IT">Sr Manager IT</option>
           <option value="AM IT">AM IT</option>
           <option value="SSE IT" selected>SSE IT</option>
           <option value="Boss">Boss (View Only)</option>
         </select>
-        <select id="newRegion" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+        <select id="newRegion" class="input-mp rounded-lg px-3 py-2 text-xs">
           <option value="ALL">All Regions</option>
           <option value="Central (Lahore)">Central (Lahore)</option>
           <option value="North (Islamabad)">North (Islamabad)</option>
@@ -139,17 +211,25 @@
         </select>
       </div>
       <div class="flex items-center gap-3">
-        <button onclick="adminCreateUser()" class="btn-gold text-xs px-4 py-2 rounded-lg">Create User Account</button>
-        <span id="adminMsg" class="text-xs text-emerald-400"></span>
+        <button onclick="adminCreateUser()" class="btn-mp text-xs px-4 py-2 rounded-lg">Create User Account</button>
+        <span id="adminMsg" class="text-xs text-emerald-400 font-medium"></span>
       </div>
     </div>
 
+    <!-- Team Performance Summary -->
     <div id="teamPanel" class="hidden card p-5">
-      <h3 class="text-base font-semibold gold mb-3">Team Working (Selected Month)</h3>
+      <h3 class="text-sm font-bold uppercase tracking-wider mp-accent mb-3">Team Performance Summary</h3>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
-            <tr><th class="py-3 pr-4">Engineer</th><th class="py-3 pr-4">Tasks</th><th class="py-3 pr-4">Done</th><th class="py-3 pr-4">Open</th><th class="py-3 pr-4">Expense</th><th class="py-3 pr-4">Approved</th></tr>
+          <thead class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800">
+            <tr>
+              <th class="py-3 pr-4">Engineer</th>
+              <th class="py-3 pr-4">Total Tasks</th>
+              <th class="py-3 pr-4">Completed</th>
+              <th class="py-3 pr-4">Open</th>
+              <th class="py-3 pr-4">Total Expense</th>
+              <th class="py-3 pr-4">Approved</th>
+            </tr>
           </thead>
           <tbody id="teamRows" class="divide-y divide-slate-800/70"></tbody>
         </table>
@@ -158,16 +238,16 @@
 
     <!-- Tasks Table (Manual Add & Assign) -->
     <div class="card p-5">
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 class="text-base font-semibold">Daily IT Tasks & Activity</h3>
-          <p class="text-xs text-slate-400">Task ka title click karke working / updates dekhein ya likhein.</p>
+          <h3 class="text-base font-bold text-white">Daily IT Tasks &amp; Activity</h3>
+          <p class="text-xs text-slate-400">Click any task title to view or log engineering progress updates.</p>
         </div>
-        <button id="addTaskBtn" onclick="openAddTaskModal()" class="btn-gold text-xs px-3.5 py-2 rounded-lg">+ Add Task</button>
+        <button id="addTaskBtn" onclick="openAddTaskModal()" class="btn-mp text-xs px-3.5 py-2 rounded-lg">+ Assign Task</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+          <thead class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800">
             <tr>
               <th class="py-3 pr-4">Date</th>
               <th class="py-3 pr-4">Task Title</th>
@@ -175,7 +255,7 @@
               <th class="py-3 pr-4">Assigned To</th>
               <th class="py-3 pr-4">Priority</th>
               <th class="py-3 pr-4">Status</th>
-              <th class="py-3 text-right">Update</th>
+              <th class="py-3 text-right">Action</th>
             </tr>
           </thead>
           <tbody id="taskRows" class="divide-y divide-slate-800/70"></tbody>
@@ -185,13 +265,13 @@
 
     <!-- Expenses Table -->
     <div class="card p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-semibold">Expense Tracking</h3>
-        <button id="addExpBtn" onclick="openAddExpenseModal()" class="text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-400 hover:bg-amber-500/10">+ Add Expense</button>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h3 class="text-base font-bold text-white">Expense Tracking &amp; Approvals</h3>
+        <button id="addExpBtn" onclick="openAddExpenseModal()" class="text-xs px-3.5 py-2 rounded-lg border border-[#f16522]/40 text-orange-300 hover:bg-[#f16522]/10 font-medium">+ Record Expense</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+          <thead class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800">
             <tr>
               <th class="py-3 pr-4">Date</th>
               <th class="py-3 pr-4">Title</th>
@@ -208,17 +288,17 @@
       </div>
     </div>
 
-    <!-- Fetched Emails Inbox (Full View & Optional Assign) -->
+    <!-- Fetched Emails Inbox -->
     <div id="emailInboxPanel" class="hidden card p-5 space-y-4 border-sky-500/30">
       <div>
-        <h3 class="text-base font-semibold text-sky-400">Fetched Company Emails (@mulphilog.com)</h3>
-        <p class="text-xs text-slate-400">Email open kar ke detail parhein ya seedha apni team ko task assign karein.</p>
+        <h3 class="text-base font-bold text-sky-400">Incoming Corporate Emails (@mulphilog.com)</h3>
+        <p class="text-xs text-slate-400">Review email details or convert requests directly into assigned team tasks.</p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
-          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+          <thead class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800">
             <tr>
-              <th class="py-3 pr-4">Subject / From</th>
+              <th class="py-3 pr-4">Subject / Sender</th>
               <th class="py-3 pr-4">Detected Expense</th>
               <th class="py-3 pr-4">Region</th>
               <th class="py-3 pr-4">Assign To</th>
@@ -233,53 +313,54 @@
   </div>
 
   <!-- ================= EMAIL VIEWER MODAL ================= -->
-  <div id="emailModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="card p-6 w-full max-w-2xl space-y-4">
+  <div id="emailModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-2xl space-y-4 border-t-4 border-t-sky-500">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h3 id="emailModalSubject" class="text-lg font-bold gold">Email Subject</h3>
+          <h3 id="emailModalSubject" class="text-lg font-bold mp-accent">Email Subject</h3>
           <p id="emailModalMeta" class="text-xs text-slate-400 mt-1"></p>
         </div>
-        <button onclick="closeModal('emailModal')" class="text-xs px-3 py-1 rounded border border-slate-700">Close</button>
+        <button onclick="closeModal('emailModal')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800">Close</button>
       </div>
-      <div id="emailModalBody" class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-sm text-slate-200 whitespace-pre-wrap max-h-[55vh] overflow-y-auto"></div>
+      <div id="emailModalBody" class="bg-[#0b0f14] border border-slate-800 rounded-lg p-4 text-sm text-slate-200 whitespace-pre-wrap max-h-[55vh] overflow-y-auto"></div>
     </div>
   </div>
 
-  <div id="taskModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="card p-6 w-full max-w-xl space-y-3">
+  <!-- ================= TASK WORKLOG MODAL ================= -->
+  <div id="taskModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-xl space-y-3 border-t-4 border-t-[#f16522]">
       <div class="flex items-start justify-between gap-4">
         <div>
-          <h3 id="tmTitle" class="text-lg font-bold gold"></h3>
+          <h3 id="tmTitle" class="text-lg font-bold mp-accent"></h3>
           <p id="tmMeta" class="text-xs text-slate-400 mt-1"></p>
         </div>
-        <button onclick="closeModal('taskModal')" class="text-xs px-3 py-1 rounded border border-slate-700">Close</button>
+        <button onclick="closeModal('taskModal')" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800">Close</button>
       </div>
       <div id="tmDesc" class="text-sm text-slate-300 whitespace-pre-wrap max-h-32 overflow-y-auto"></div>
-      <div id="tmLogs" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs space-y-2 max-h-52 overflow-y-auto"></div>
-      <div id="tmForm" class="space-y-2">
-        <textarea id="tmNote" rows="2" placeholder="Kya kaam kiya? (update likhein)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs"></textarea>
-        <button onclick="addWorkLog()" class="btn-gold w-full py-2 rounded-lg text-xs">Save Update</button>
+      <div id="tmLogs" class="bg-[#0b0f14] border border-slate-800 rounded-lg p-3 text-xs space-y-2.5 max-h-52 overflow-y-auto"></div>
+      <div id="tmForm" class="space-y-2 pt-1">
+        <textarea id="tmNote" rows="2" placeholder="Log work performed or status update..." class="input-mp w-full rounded-lg p-2.5 text-xs"></textarea>
+        <button onclick="addWorkLog()" class="btn-mp w-full py-2 rounded-lg text-xs">Save Progress Update</button>
       </div>
     </div>
   </div>
 
   <!-- ================= ADD EXPENSE MODAL ================= -->
-  <div id="addExpenseModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="card p-6 w-full max-w-md space-y-3">
-      <h3 class="text-base font-bold gold">Add New Expense</h3>
-      <input id="expTitle" type="text" placeholder="Expense Title (e.g. Fuel, Switch Cable)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-      <input id="expAmount" type="number" placeholder="Amount (PKR)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-      <input id="expDate" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-      <select id="expTask" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs"></select>
-      <select id="expCategory" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+  <div id="addExpenseModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-md space-y-3 border-t-4 border-t-[#f16522]">
+      <h3 class="text-base font-bold mp-accent">Record New Expense</h3>
+      <input id="expTitle" type="text" placeholder="Expense Title (e.g. Fuel, Patch Cable, Toner)" class="input-mp w-full rounded-lg px-3 py-2 text-xs">
+      <input id="expAmount" type="number" placeholder="Amount (PKR)" class="input-mp w-full rounded-lg px-3 py-2 text-xs">
+      <input id="expDate" type="date" class="input-mp w-full rounded-lg px-3 py-2 text-xs">
+      <select id="expTask" class="input-mp w-full rounded-lg px-3 py-2 text-xs"></select>
+      <select id="expCategory" class="input-mp w-full rounded-lg px-3 py-2 text-xs">
         <option>Hardware</option>
         <option>Travel</option>
         <option>Software</option>
         <option>Food</option>
         <option>Other</option>
       </select>
-      <select id="expRegion" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+      <select id="expRegion" class="input-mp w-full rounded-lg px-3 py-2 text-xs">
         <option>Central (Lahore)</option>
         <option>North (Islamabad)</option>
         <option>South (Karachi)</option>
@@ -287,46 +368,46 @@
         <option>West (Peshawar)</option>
       </select>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('addExpenseModal')" class="text-xs px-3 py-2 rounded border border-slate-700">Cancel</button>
-        <button onclick="submitManualExpense()" class="btn-gold text-xs px-4 py-2 rounded-lg">Save Expense</button>
+        <button onclick="closeModal('addExpenseModal')" class="text-xs px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800">Cancel</button>
+        <button onclick="submitManualExpense()" class="btn-mp text-xs px-4 py-2 rounded-lg">Save Expense</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= ADD TASK MODAL (ENHANCED MANUAL ASSIGN) ================= -->
-  <div id="addTaskModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="card p-6 w-full max-w-md space-y-3 border-sky-500/30">
-      <h3 class="text-base font-bold text-sky-400">Add & Assign Task Manually</h3>
+  <!-- ================= ADD TASK MODAL ================= -->
+  <div id="addTaskModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-md space-y-3 border-t-4 border-t-sky-500">
+      <h3 class="text-base font-bold text-sky-400">Assign New IT Task</h3>
       <div>
-        <label class="text-[11px] text-slate-400">Task Title</label>
-        <input id="tskTitle" type="text" placeholder="e.g. Branch Switch Issue / Printer Setup" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+        <label class="text-[11px] font-medium text-slate-400">Task Title</label>
+        <input id="tskTitle" type="text" placeholder="e.g. Branch Switch Outage / Printer Deployment" class="input-mp w-full mt-1 rounded-lg px-3 py-2 text-xs">
       </div>
       <div>
-        <label class="text-[11px] text-slate-400">Description / Notes</label>
-        <textarea id="tskDesc" rows="2" placeholder="Task detail ya instruction..." class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs"></textarea>
+        <label class="text-[11px] font-medium text-slate-400">Description / Instructions</label>
+        <textarea id="tskDesc" rows="2" placeholder="Enter technical details or instructions..." class="input-mp w-full mt-1 rounded-lg px-3 py-2 text-xs"></textarea>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="text-[11px] text-slate-400">Assign To (Team Member)</label>
-          <select id="tskAssigned" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs"></select>
+          <label class="text-[11px] font-medium text-slate-400">Assign To</label>
+          <select id="tskAssigned" class="input-mp w-full mt-1 rounded-lg px-2.5 py-2 text-xs"></select>
         </div>
         <div>
-          <label class="text-[11px] text-slate-400">Date</label>
-          <input id="tskDate" type="date" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+          <label class="text-[11px] font-medium text-slate-400">Date</label>
+          <input id="tskDate" type="date" class="input-mp w-full mt-1 rounded-lg px-2.5 py-2 text-xs">
         </div>
       </div>
       <div class="grid grid-cols-2 gap-2.5">
         <div>
-          <label class="text-[11px] text-slate-400">Priority</label>
-          <select id="tskPriority" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+          <label class="text-[11px] font-medium text-slate-400">Priority</label>
+          <select id="tskPriority" class="input-mp w-full mt-1 rounded-lg px-2.5 py-2 text-xs">
             <option>Medium</option>
             <option>High</option>
             <option>Low</option>
           </select>
         </div>
         <div>
-          <label class="text-[11px] text-slate-400">Region</label>
-          <select id="tskRegion" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+          <label class="text-[11px] font-medium text-slate-400">Region</label>
+          <select id="tskRegion" class="input-mp w-full mt-1 rounded-lg px-2.5 py-2 text-xs">
             <option>Central (Lahore)</option>
             <option>North (Islamabad)</option>
             <option>South (Karachi)</option>
@@ -336,8 +417,8 @@
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeModal('addTaskModal')" class="text-xs px-3 py-2 rounded border border-slate-700">Cancel</button>
-        <button onclick="submitManualTask()" class="btn-gold text-xs px-4 py-2 rounded-lg">Assign Task</button>
+        <button onclick="closeModal('addTaskModal')" class="text-xs px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800">Cancel</button>
+        <button onclick="submitManualTask()" class="btn-mp text-xs px-4 py-2 rounded-lg">Assign Task</button>
       </div>
     </div>
   </div>
@@ -362,6 +443,7 @@
     let latestCommentData = null;
     const MANAGERS = ["Admin", "Sr Manager IT", "AM IT"];
     let openTaskId = null;
+
     const role = () => currentUserProfile?.role;
     const isManager = () => MANAGERS.includes(role());
     const seesAll = () => isManager() || role() === "Boss";
@@ -369,13 +451,13 @@
     const localDate = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
     const myName = () => currentUserProfile.name || currentUserProfile.email;
     const sum = list => list.reduce((s, e) => s + Number(e.amount || 0), 0);
-    const listenError = e => alert("Data load nahi hua: " + e.message);
+    const listenError = e => alert("Failed to load data: " + e.message);
 
     document.getElementById("monthFilter").value = localDate().slice(0, 7);
 
     auth.onAuthStateChanged(async user => {
       if (!user) {
-        if (currentUserProfile) return location.reload(); // pichle user ka data saaf
+        if (currentUserProfile) return location.reload();
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appScreen").classList.add("hidden");
         return;
@@ -383,7 +465,7 @@
       const errEl = document.getElementById("loginError");
       try {
         const doc = await db.collection("users").doc(user.uid).get();
-        if (!doc.exists) throw new Error("Is account ko koi role nahi diya gaya. Admin se rabta karein.");
+        if (!doc.exists) throw new Error("No role has been assigned to this account. Please contact your Administrator.");
         currentUserProfile = { ...doc.data(), uid: user.uid, email: user.email };
       } catch (e) {
         errEl.textContent = e.message;
@@ -400,7 +482,7 @@
       const r = role();
       const show = (id, ok) => document.getElementById(id).classList.toggle("hidden", !ok);
       document.getElementById("roleBadge").textContent = r;
-      document.getElementById("userMeta").textContent = `${myName()} • ${currentUserProfile.region || "ALL"}`;
+      document.getElementById("userMeta").textContent = `${myName()}  •  ${currentUserProfile.region || "All Regions"}`;
       show("adminPanel", r === "Admin");
       show("bossCommentForm", ["Admin", "Sr Manager IT"].includes(r));
       show("exportBtn", seesAll());
@@ -409,7 +491,6 @@
       show("addTaskBtn", isManager());
       show("addExpBtn", r !== "Boss");
       const regionSel = document.getElementById("regionFilter");
-      // SSE ko apna sara data dikhta hai; AM IT apne region tak
       if (r === "AM IT" && currentUserProfile.region && currentUserProfile.region !== "ALL") {
         regionSel.value = currentUserProfile.region;
         regionSel.disabled = true;
@@ -432,7 +513,7 @@
           latestCommentData = doc.data();
           document.getElementById("latestBossComment").innerHTML = `
             <p class="text-slate-100">"${esc(latestCommentData.text)}"</p>
-            <p class="text-[10px] text-amber-400 mt-1">— ${esc(latestCommentData.author || "Boss")} (${esc(latestCommentData.updatedAt)})</p>`;
+            <p class="text-[10px] mp-accent font-medium mt-1.5">— ${esc(latestCommentData.author || "Management")} (${esc(latestCommentData.updatedAt)})</p>`;
         }
       }, listenError);
     }
@@ -473,8 +554,8 @@
       const msgEl = document.getElementById("adminMsg");
 
       if (!name || !email || pass.length < 6) {
-        msgEl.className = "text-xs text-rose-400";
-        msgEl.textContent = "Name, email, aur 6+ char password zaroori hai.";
+        msgEl.className = "text-xs text-rose-400 font-medium";
+        msgEl.textContent = "Full name, valid email, and a password of at least 6 characters are required.";
         return;
       }
 
@@ -486,13 +567,13 @@
           name, email, role, region, createdAt: new Date().toISOString()
         });
         await secAuth.signOut();
-        msgEl.className = "text-xs text-emerald-400";
-        msgEl.textContent = `Account created: ${name} (${role})`;
+        msgEl.className = "text-xs text-emerald-400 font-medium";
+        msgEl.textContent = `Account created successfully: ${name} (${role})`;
         document.getElementById("newName").value = "";
         document.getElementById("newEmail").value = "";
         document.getElementById("newPass").value = "";
       } catch (e) {
-        msgEl.className = "text-xs text-rose-400";
+        msgEl.className = "text-xs text-rose-400 font-medium";
         msgEl.textContent = e.message;
       }
     }
@@ -500,20 +581,19 @@
     function renderEmailInbox() {
       const panel = document.getElementById("emailInboxPanel");
       if (!panel || !currentUserProfile) return;
-      const canSee = isManager();
-      panel.classList.toggle("hidden", !canSee);
+      panel.classList.toggle("hidden", !isManager());
 
       const userOptions = assigneeOptions();
 
       document.getElementById("emailInboxRows").innerHTML = emailInbox.map(em => `
-        <tr>
+        <tr class="hover:bg-slate-800/30 transition-colors">
           <td class="py-3 pr-4">
-            <div class="font-medium">${esc(em.subject || "No Subject")}</div>
+            <div class="font-medium text-white">${esc(em.subject || "No Subject")}</div>
             <div class="text-xs text-slate-400">${esc(em.sender)} • ${esc(em.receivedAt)}</div>
           </td>
-          <td class="py-3 pr-4 font-semibold gold">${em.detectedAmount ? "Rs. " + Number(em.detectedAmount).toLocaleString() : "-"}</td>
+          <td class="py-3 pr-4 font-semibold mp-accent">${em.detectedAmount ? "Rs. " + Number(em.detectedAmount).toLocaleString() : "—"}</td>
           <td class="py-3 pr-4">
-            <select id="reg-${em.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
+            <select id="reg-${em.id}" class="input-mp rounded px-2 py-1 text-xs">
               <option>Central (Lahore)</option>
               <option>North (Islamabad)</option>
               <option>South (Karachi)</option>
@@ -522,16 +602,16 @@
             </select>
           </td>
           <td class="py-3 pr-4">
-            <select id="usr-${em.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
+            <select id="usr-${em.id}" class="input-mp rounded px-2 py-1 text-xs">
               ${userOptions}
             </select>
           </td>
           <td class="py-3 text-right whitespace-nowrap space-x-1.5">
-            <button onclick="openEmailModal('${em.id}')" class="text-xs px-2.5 py-1.5 rounded border border-sky-500/40 text-sky-400 hover:bg-sky-500/10">View Email</button>
-            <button onclick="assignEmailToTask('${em.id}')" class="btn-gold text-xs px-3 py-1.5 rounded-lg">Assign Task</button>
+            <button onclick="openEmailModal('${em.id}')" class="text-xs px-2.5 py-1.5 rounded-lg border border-sky-500/40 text-sky-400 hover:bg-sky-500/10">View Email</button>
+            <button onclick="assignEmailToTask('${em.id}')" class="btn-mp text-xs px-3 py-1.5 rounded-lg">Assign Task</button>
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="5" class="py-5 text-center text-slate-500">Koi nayi unassigned @mulphilog.com email nahi hai.</td></tr>`;
+      `).join("") || `<tr><td colspan="5" class="py-6 text-center text-slate-500">No unassigned @mulphilog.com emails in queue.</td></tr>`;
     }
 
     function openEmailModal(emailId) {
@@ -550,7 +630,7 @@
     }
 
     function openAddExpenseModal() {
-      document.getElementById("expTask").innerHTML = `<option value="">Kisi task se link nahi</option>` +
+      document.getElementById("expTask").innerHTML = `<option value="">Unlinked (General Expense)</option>` +
         tasks.map(t => `<option value="${esc(t.id)}">${esc(t.date)} - ${esc(t.title)}</option>`).join("");
       document.getElementById("expDate").value = localDate();
       if (currentUserProfile.region && currentUserProfile.region !== "ALL")
@@ -560,7 +640,7 @@
 
     function openAddTaskModal() {
       const opts = assigneeOptions();
-      if (!opts) return alert("Pehle Admin panel se team ke users banayein.");
+      if (!opts) return alert("Please create team user accounts in the Admin panel first.");
       document.getElementById("tskAssigned").innerHTML = opts;
       document.getElementById("tskDate").value = localDate();
       document.getElementById("addTaskModal").classList.remove("hidden");
@@ -569,10 +649,9 @@
     async function submitManualExpense() {
       const title = document.getElementById("expTitle").value.trim();
       const amount = Number(document.getElementById("expAmount").value || 0);
-      if (!title || amount <= 0) return alert("Title aur amount likhein.");
+      if (!title || amount <= 0) return alert("Please enter both an expense title and a valid amount.");
       const task = tasks.find(t => t.id === document.getElementById("expTask").value);
       const expId = "EXP-" + Date.now();
-      // Task se linked expense usi engineer ke naam jata hai jisko task mila
       await db.collection("expenses").doc(expId).set({
         id: expId, title, amount,
         category: document.getElementById("expCategory").value,
@@ -599,7 +678,7 @@
 
     async function submitManualTask() {
       const val = id => document.getElementById(id).value.trim();
-      if (!val("tskTitle") || !val("tskAssigned")) return alert("Title aur team member zaroori hain.");
+      if (!val("tskTitle") || !val("tskAssigned")) return alert("Task title and assignee are required.");
       await newTask({
         title: val("tskTitle"), description: val("tskDesc"), region: val("tskRegion"),
         priority: val("tskPriority"), date: val("tskDate") || localDate()
@@ -614,7 +693,7 @@
       if (!em) return;
       const region = document.getElementById(`reg-${emailId}`).value;
       const email = document.getElementById(`usr-${emailId}`).value;
-      if (!email) return alert("Pehle team ke users banayein.");
+      if (!email) return alert("Please create team user accounts first.");
       const taskId = await newTask({
         title: em.subject || "Email Task", description: em.body || "", region,
         priority: "Medium", date: localDate(), sourceEmailFrom: em.sender || ""
@@ -642,11 +721,11 @@
       const t = tasks.find(x => x.id === openTaskId);
       if (!t) return;
       document.getElementById("tmTitle").textContent = t.title;
-      document.getElementById("tmMeta").textContent = `${t.assignedTo} • ${t.date} • ${t.status} • Email: ${t.mailStatus || "-"}`;
+      document.getElementById("tmMeta").textContent = `${t.assignedTo} • ${t.date} • ${t.status} • Email Notification: ${t.mailStatus || "—"}`;
       document.getElementById("tmDesc").textContent = t.description || "";
       document.getElementById("tmLogs").innerHTML = (t.logs || []).map(l =>
-        `<div><span class="text-amber-400">${esc(l.by)}</span> <span class="text-slate-500">${esc(l.at)}</span><div class="whitespace-pre-wrap">${esc(l.note)}</div></div>`
-      ).join("") || `<span class="text-slate-500">Abhi koi update nahi.</span>`;
+        `<div class="border-l-2 border-[#f16522]/60 pl-2.5"><span class="mp-accent font-semibold">${esc(l.by)}</span> <span class="text-slate-500 text-[10px] ml-1">${esc(l.at)}</span><div class="text-slate-200 whitespace-pre-wrap mt-0.5">${esc(l.note)}</div></div>`
+      ).join("") || `<span class="text-slate-500">No progress updates logged yet.</span>`;
       document.getElementById("tmForm").classList.toggle("hidden", role() === "Boss");
     }
 
@@ -660,17 +739,14 @@
     }
 
     function resendMail(id) { db.collection("tasks").doc(id).update({ mailStatus: "Pending" }); }
-
     function setExpenseStatus(id, status) { db.collection("expenses").doc(id).update({ status }); }
     function setTaskStatus(id, status) { db.collection("tasks").doc(id).update({ status, completedAt: status === "Completed" ? localDate() : "" }); }
 
     function getFilteredData() {
       const region = document.getElementById("regionFilter").value;
       const month = document.getElementById("monthFilter").value;
-
       let fTasks = tasks.filter(t => (!month || (t.date || "").startsWith(month)) && (region === "ALL" || t.region === region));
       let fExpenses = expenses.filter(e => (!month || (e.date || "").startsWith(month)) && (region === "ALL" || e.region === region));
-
       return { fTasks, fExpenses, month, region };
     }
 
@@ -694,8 +770,16 @@
       const totalExp = sum(fExpenses.filter(e => e.status !== "Rejected"));
       const approvedExp = sum(fExpenses.filter(e => e.status === "Approved"));
       document.getElementById("teamRows").innerHTML = engineerSummary(fTasks, fExpenses).map(r =>
-        `<tr><td class="py-2 pr-4">${esc(r.name)}</td><td class="py-2 pr-4">${r.tasks}</td><td class="py-2 pr-4 text-emerald-400">${r.done}</td><td class="py-2 pr-4 text-sky-400">${r.tasks - r.done}</td><td class="py-2 pr-4 gold">Rs. ${r.exp.toLocaleString()}</td><td class="py-2 pr-4">Rs. ${r.approved.toLocaleString()}</td></tr>`
-      ).join("");
+        `<tr class="hover:bg-slate-800/30 transition-colors">
+          <td class="py-2.5 pr-4 font-medium text-white">${esc(r.name)}</td>
+          <td class="py-2.5 pr-4">${r.tasks}</td>
+          <td class="py-2.5 pr-4 text-emerald-400 font-medium">${r.done}</td>
+          <td class="py-2.5 pr-4 text-sky-400 font-medium">${r.tasks - r.done}</td>
+          <td class="py-2.5 pr-4 mp-accent font-semibold">Rs. ${r.exp.toLocaleString()}</td>
+          <td class="py-2.5 pr-4 text-slate-200">Rs. ${r.approved.toLocaleString()}</td>
+        </tr>`
+      ).join("") || `<tr><td colspan="6" class="py-5 text-center text-slate-500">No team records found for the selected period.</td></tr>`;
+
       const pendingCount = fExpenses.filter(e => e.status === "Pending").length;
       const activeTasks = fTasks.filter(t => t.status !== "Completed").length;
       const doneTasks = fTasks.filter(t => t.status === "Completed").length;
@@ -705,49 +789,49 @@
       document.getElementById("kpiActiveTasks").textContent = activeTasks;
       document.getElementById("kpiDoneTasks").textContent = doneTasks;
 
-      document.getElementById("summaryDateLabel").textContent = `${month || "All"} • ${region}`;
+      document.getElementById("summaryDateLabel").textContent = `${month || "All Months"} • ${region}`;
       document.getElementById("execSummaryText").innerHTML =
-        `Is mahinay (${month || "All"}) mein total <strong>${fTasks.length}</strong> IT tasks log hue hain jin mein se <strong class="text-emerald-400">${doneTasks}</strong> complete aur <strong class="text-sky-400">${activeTasks}</strong> active hain. ` +
-        `Total expenses <strong class="gold">Rs. ${totalExp.toLocaleString()}</strong> record hue (Approved: <strong>Rs. ${approvedExp.toLocaleString()}</strong>), aur <strong class="text-rose-400">${pendingCount}</strong> expense entries approval ke liye pending hain. ` +
-        (isManager() ? `Unassigned company emails queue mein <strong>${emailInbox.length}</strong> emails hain.` : "");
+        `During <strong>${month || "the selected period"}</strong>, a total of <strong>${fTasks.length}</strong> IT tasks were logged, with <strong class="text-emerald-400">${doneTasks}</strong> completed and <strong class="text-sky-400">${activeTasks}</strong> currently in progress. ` +
+        `Total recorded expenses stand at <strong class="mp-accent">Rs. ${totalExp.toLocaleString()}</strong> (Approved: <strong class="text-white">Rs. ${approvedExp.toLocaleString()}</strong>), with <strong class="text-rose-400">${pendingCount}</strong> entries awaiting approval. ` +
+        (isManager() ? `There are currently <strong>${emailInbox.length}</strong> unassigned corporate emails in the queue.` : "");
 
       document.getElementById("expenseRows").innerHTML = fExpenses.map(e => `
-        <tr>
-          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${esc(e.date || "-")}</td>
-          <td class="py-3 pr-4 font-medium">${esc(e.title || "-")}</td>
-          <td class="py-3 pr-4 text-slate-300">${esc(e.region || "-")}</td>
-          <td class="py-3 pr-4 text-slate-300">${esc(e.engineer || "-")}</td>
-          <td class="py-3 pr-4 text-slate-400">${esc(e.category || "-")}</td>
-          <td class="py-3 pr-4 font-semibold gold whitespace-nowrap">Rs. ${Number(e.amount || 0).toLocaleString()}</td>
-          <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded-full ${e.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' : e.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400'}">${e.status || "Pending"}</span></td>
+        <tr class="hover:bg-slate-800/30 transition-colors">
+          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${esc(e.date || "—")}</td>
+          <td class="py-3 pr-4 font-medium text-white">${esc(e.title || "—")}</td>
+          <td class="py-3 pr-4 text-slate-300">${esc(e.region || "—")}</td>
+          <td class="py-3 pr-4 text-slate-300">${esc(e.engineer || "—")}</td>
+          <td class="py-3 pr-4 text-slate-400">${esc(e.category || "—")}</td>
+          <td class="py-3 pr-4 font-semibold mp-accent whitespace-nowrap">Rs. ${Number(e.amount || 0).toLocaleString()}</td>
+          <td class="py-3 pr-4"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${e.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' : e.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400' : 'mp-bg-soft border'}">${e.status || "Pending"}</span></td>
           <td class="py-3 text-right whitespace-nowrap space-x-1">
             ${canApprove ? `
-              <button onclick="setExpenseStatus('${e.id}', 'Approved')" class="text-xs px-2 py-1 rounded bg-emerald-600/80 hover:bg-emerald-600">Approve</button>
-              <button onclick="setExpenseStatus('${e.id}', 'Rejected')" class="text-xs px-2 py-1 rounded bg-rose-600/80 hover:bg-rose-600">Reject</button>
+              <button onclick="setExpenseStatus('${e.id}', 'Approved')" class="text-xs px-2.5 py-1 rounded-md bg-emerald-600/90 hover:bg-emerald-600 text-white font-medium">Approve</button>
+              <button onclick="setExpenseStatus('${e.id}', 'Rejected')" class="text-xs px-2.5 py-1 rounded-md bg-rose-600/90 hover:bg-rose-600 text-white font-medium">Reject</button>
             ` : `<span class="text-xs text-slate-500">View Only</span>`}
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="8" class="py-6 text-center text-slate-500">Is month mein koi expense record nahi hai.</td></tr>`;
+      `).join("") || `<tr><td colspan="8" class="py-6 text-center text-slate-500">No expense records found for the selected month.</td></tr>`;
 
       document.getElementById("taskRows").innerHTML = fTasks.map(t => `
-        <tr>
-          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${esc(t.date || "-")}</td>
+        <tr class="hover:bg-slate-800/30 transition-colors">
+          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${esc(t.date || "—")}</td>
           <td class="py-3 pr-4 font-medium">
-            <button onclick="openTask('${t.id}')" class="text-left underline decoration-slate-600 hover:text-amber-400">${esc(t.title || "-")}</button>
-            <div class="text-[10px] text-slate-500">${(t.logs || []).length} update(s) • Email: ${esc(t.mailStatus || "-")}
-              ${isManager() && t.mailStatus && t.mailStatus !== "Pending" ? `<button onclick="resendMail('${t.id}')" class="text-sky-400 ml-1">Resend</button>` : ""}</div>
+            <button onclick="openTask('${t.id}')" class="text-left text-white underline decoration-slate-600 hover:text-[#f16522] transition-colors">${esc(t.title || "—")}</button>
+            <div class="text-[10px] text-slate-500 mt-0.5">${(t.logs || []).length} update(s) • Mail: ${esc(t.mailStatus || "—")}
+              ${isManager() && t.mailStatus && t.mailStatus !== "Pending" ? `<button onclick="resendMail('${t.id}')" class="text-sky-400 hover:underline ml-1">Resend</button>` : ""}</div>
           </td>
-          <td class="py-3 pr-4 text-slate-300">${esc(t.region || "-")}</td>
-          <td class="py-3 pr-4 text-slate-300">${esc(t.assignedTo || "-")}</td>
-          <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded ${t.priority === 'High' ? 'bg-rose-500/15 text-rose-400' : 'bg-slate-700/60 text-slate-300'}">${t.priority || "Medium"}</span></td>
-          <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded-full ${t.status === 'Completed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${t.status || "In Progress"}</span></td>
+          <td class="py-3 pr-4 text-slate-300">${esc(t.region || "—")}</td>
+          <td class="py-3 pr-4 text-slate-300">${esc(t.assignedTo || "—")}</td>
+          <td class="py-3 pr-4"><span class="text-xs px-2 py-0.5 rounded font-medium ${t.priority === 'High' ? 'bg-rose-500/15 text-rose-400' : 'bg-slate-700/60 text-slate-300'}">${t.priority || "Medium"}</span></td>
+          <td class="py-3 pr-4"><span class="text-xs px-2.5 py-1 rounded-full font-medium ${t.status === 'Completed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${t.status || "In Progress"}</span></td>
           <td class="py-3 text-right whitespace-nowrap">
-            ${role() === "Boss" ? `<span class="text-xs text-slate-500">View Only</span>` : `<button onclick="setTaskStatus('${t.id}', '${t.status === 'Completed' ? 'In Progress' : 'Completed'}')" class="text-xs px-2.5 py-1 rounded border border-slate-700 hover:bg-slate-800">
+            ${role() === "Boss" ? `<span class="text-xs text-slate-500">View Only</span>` : `<button onclick="setTaskStatus('${t.id}', '${t.status === 'Completed' ? 'In Progress' : 'Completed'}')" class="text-xs px-2.5 py-1 rounded-md border border-slate-700 text-slate-200 hover:bg-slate-800 font-medium">
               ${t.status === 'Completed' ? 'Reopen' : 'Mark Done'}
             </button>`}
           </td>
         </tr>
-      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-500">Is month mein koi task nahi hai.</td></tr>`;
+      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-500">No tasks recorded for the selected month.</td></tr>`;
     }
 
     function downloadMonthlyPDF() {
@@ -757,25 +841,29 @@
       const byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
       const money = n => Number(n || 0).toLocaleString();
 
-      doc.setFillColor(10, 13, 18);
-      doc.rect(0, 0, 210, 32, "F");
-      doc.setTextColor(245, 158, 11);
+      // M&P Branded PDF Header
+      doc.setFillColor(11, 15, 20);
+      doc.rect(0, 0, 210, 34, "F");
+      doc.setFillColor(241, 101, 34);
+      doc.rect(0, 34, 210, 2, "F");
+
+      doc.setTextColor(241, 101, 34);
       doc.setFontSize(18);
-      doc.text("LHR Daily Progress", 14, 15);
+      doc.text("M&P IT LHR — Daily Progress", 14, 16);
       doc.setTextColor(226, 232, 240);
       doc.setFontSize(10);
-      doc.text(`Monthly Working & Expense Report  |  Month: ${month || "All"}  |  Region: ${region}`, 14, 24);
+      doc.text(`Muller & Phipps Express Logistics  |  Month: ${month || "All"}  |  Region: ${region}`, 14, 25);
 
       doc.setTextColor(30, 41, 59);
-      doc.setFontSize(11);
-      doc.text(`Total Expense: Rs. ${money(sum(fExpenses.filter(e => e.status !== "Rejected")))}`, 14, 42);
-      doc.text(`Approved: Rs. ${money(sum(fExpenses.filter(e => e.status === "Approved")))}`, 84, 42);
-      doc.text(`Tasks: ${fTasks.filter(t => t.status === "Completed").length} Done / ${fTasks.length} Total`, 146, 42);
+      doc.setFontSize(10.5);
+      doc.text(`Total Expense: Rs. ${money(sum(fExpenses.filter(e => e.status !== "Rejected")))}`, 14, 46);
+      doc.text(`Approved: Rs. ${money(sum(fExpenses.filter(e => e.status === "Approved")))}`, 84, 46);
+      doc.text(`Tasks: ${fTasks.filter(t => t.status === "Completed").length} Done / ${fTasks.length} Total`, 146, 46);
 
-      let y = 50;
+      let y = 54;
       if (latestCommentData?.text) {
         doc.setFontSize(9.5);
-        const lines = doc.splitTextToSize(`Latest Boss Comment: "${latestCommentData.text}" - ${latestCommentData.author || "Boss"}`, 182);
+        const lines = doc.splitTextToSize(`Management Remark: "${latestCommentData.text}" — ${latestCommentData.author || "Management"}`, 182);
         doc.text(lines, 14, y);
         y += lines.length * 4.5 + 4;
       }
@@ -787,21 +875,21 @@
         doc.text(title, 14, y);
         doc.autoTable({
           startY: y + 3, head: [head], body,
-          headStyles: { fillColor: [18, 23, 32], textColor: [245, 158, 11] },
+          headStyles: { fillColor: [18, 24, 33], textColor: [241, 101, 34] },
           styles: { fontSize: 8.5, overflow: "linebreak" }
         });
         y = doc.lastAutoTable.finalY + 10;
       };
 
-      section("Team Summary", ["Engineer", "Tasks", "Done", "Open", "Expense (PKR)", "Approved (PKR)"],
+      section("Team Performance Summary", ["Engineer", "Tasks", "Done", "Open", "Expense (PKR)", "Approved (PKR)"],
         engineerSummary(fTasks, fExpenses).map(r => [r.name, r.tasks, r.done, r.tasks - r.done, money(r.exp), money(r.approved)]));
-      section("Tasks & Working", ["Date", "Task", "Engineer", "Status", "Work Done"],
+      section("Tasks & Engineering Activity", ["Date", "Task", "Engineer", "Status", "Work Log"],
         [...fTasks].sort(byDate).map(t => [t.date || "-", t.title || "-", t.assignedTo || "-", t.status || "-",
           (t.logs || []).map(l => `${l.by}: ${l.note}`).join("\n") || "-"]));
       section("Expenses", ["Date", "Title", "Engineer", "Category", "Amount (PKR)", "Status"],
         [...fExpenses].sort(byDate).map(e => [e.date || "-", e.title || "-", e.engineer || "-", e.category || "-", money(e.amount), e.status || "Pending"]));
 
-      doc.save(`LHR_Monthly_Report_${month || "All"}.pdf`);
+      doc.save(`MP_IT_LHR_Monthly_Report_${month || "All"}.pdf`);
     }
 
     function exportRegionCSV() {
@@ -826,7 +914,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `LHR_Daily_Progress_${month || "All"}.csv`;
+      a.download = `MP_IT_LHR_Progress_${month || "All"}.csv`;
       a.click();
     }
   </script>
