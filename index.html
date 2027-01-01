@@ -3,1126 +3,270 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="MingTu Nameplate creates custom metal nameplates, perfume labels, tags, and accessories." />
-  <title>MingTu Nameplate Kate | Custom Metal Nameplates</title>
-  <!--
-  ================================================================================
-  中文操作指南（GitHub 托管 + 添加新产品与图片说明 - MingTu Nameplate）
-  1. GitHub 仓库结构（请确保 images 文件夹与 index.html 在同一目录）：
-       - index.html
-       - images/image (1).png
-       - images/image (2).png
-       - images/image (3).png
-       - images/image (4).png
-       - images/image (5).png
-       - images/image (6).png
-       - images/image (7).png
-       - images/image (8).png
-       - images/image (9).png
-  2. 替换首屏（Hero）主图：
-       在 <section class="hero"> 的 .stage 中修改 heroPhoto 的 src 路径即可。
-  3. 添加新产品：
-       将新图片上传至 "images" 文件夹，然后在下方 <script> 的 PRODUCTS_DATA 数组中
-       复制一个 { ... } 产品对象，修改 name、category、material、image 和 desc 后保存提交。
-  ================================================================================
-  -->
+  <title>SSE Boss Dashboard — Live Expenses & Daily Tasks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    :root {
-      --ink: #39253b;
-      --muted: #786879;
-      --pink: #bd6489;
-      --pink-dark: #9f486f;
-      --rose: #f5dce5;
-      --line: rgba(132, 82, 106, .16);
-      --white: #fffdfd;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: #fffafa;
-      font-family: Arial, Helvetica, sans-serif;
-      line-height: 1.65;
-    }
-    a { color: inherit; text-decoration: none; }
-    button, input, select, textarea { font-family: inherit; }
-    code {
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(189, 100, 137, .12);
-      color: var(--pink-dark);
-      font-size: 0.9em;
-    }
-    .container { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(255, 250, 250, .92);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(12px);
-    }
-    .nav {
-      min-height: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 750; }
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-      color: white;
-      background: linear-gradient(145deg, #a34776, #e4a4bd);
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 14px; }
-    .nav-links a:hover { color: var(--pink-dark); }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-
-    /* Buttons */
-    .button {
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 18px;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      color: white;
-      background: var(--pink);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s ease;
-    }
-    .button:hover { background: var(--pink-dark); transform: translateY(-1px); }
-    .button.light {
-      color: var(--pink-dark);
-      background: rgba(255,255,255,.82);
-      border-color: rgba(189,100,137,.28);
-    }
-    .button.light:hover { background: white; }
-    .button.sm { min-height: 35px; padding: 0 14px; font-size: 13px; }
-
-    /* Silk Hero */
-    .silk {
-      background-color: #f6dfe8;
-      background-image:
-        radial-gradient(ellipse at 15% 15%, rgba(255,255,255,.95), transparent 34%),
-        radial-gradient(ellipse at 82% 20%, rgba(224,166,191,.42), transparent 32%),
-        radial-gradient(ellipse at 70% 82%, rgba(255,255,255,.72), transparent 31%),
-        linear-gradient(132deg, #fff8fa 2%, #f3d6e1 29%, #fff9fb 48%, #e9bfd0 68%, #fff8fa 86%);
-      background-size: 150% 150%;
-      animation: silk-shift 18s ease-in-out infinite alternate;
-    }
-    @keyframes silk-shift {
-      from { background-position: 0% 40%; }
-      to { background-position: 100% 60%; }
-    }
-
-    .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 74px 0;
-    }
-    .hero::before, .hero::after {
-      position: absolute;
-      width: 65%;
-      height: 130px;
-      left: 18%;
-      border-radius: 50%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), rgba(183,107,143,.14), transparent);
-      filter: blur(15px);
-      transform: rotate(-13deg);
-      content: "";
-      pointer-events: none;
-    }
-    .hero::before { top: 10%; }
-    .hero::after { bottom: 8%; transform: rotate(11deg); }
-    .hero-grid {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: 1.05fr .95fr;
-      align-items: center;
-      gap: 42px;
-    }
-    .eyebrow {
-      display: inline-block;
-      margin-bottom: 12px;
-      color: var(--pink-dark);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .16em;
-      text-transform: uppercase;
-    }
-    h1 {
-      max-width: 680px;
-      margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(40px, 5.2vw, 64px);
-      line-height: 1.07;
-      letter-spacing: -.04em;
-    }
-    .hero-copy > p { max-width: 620px; margin: 18px 0 24px; color: #685568; font-size: 17px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-    /* Hero Banner Image Stage */
-    .stage {
-      position: relative;
-      min-height: 420px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      padding: 20px 20px 44px;
-      border: 1px solid rgba(255,255,255,.85);
-      border-radius: 24px;
-      background:
-        radial-gradient(ellipse at 50% 77%, rgba(167,96,128,.16), transparent 46%),
-        linear-gradient(145deg, rgba(255,255,255,.85), rgba(255,239,245,.68));
-      box-shadow: 0 22px 60px rgba(107,54,79,.12);
-    }
-    .hero-banner-img {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-height: 330px;
-      object-fit: contain;
-      border-radius: 16px;
-      background: #ffffff;
-      padding: 10px;
-      box-shadow: 0 14px 30px rgba(104,57,78,.14);
-      animation: bottle-float 5s ease-in-out infinite;
-    }
-    .stage::before {
-      position: absolute;
-      width: 270px;
-      height: 270px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.64);
-      filter: blur(14px);
-      content: "";
-    }
-    .bottle {
-      position: relative;
-      z-index: 1;
-      width: 195px;
-      height: 255px;
-      border: 2px solid rgba(255,255,255,.88);
-      border-radius: 38px 38px 27px 27px;
-      background:
-        linear-gradient(100deg, rgba(255,255,255,.35), rgba(255,255,255,.82) 43%, rgba(235,191,207,.45)),
-        linear-gradient(180deg, rgba(255,255,255,.45), rgba(230,179,198,.35));
-      box-shadow:
-        inset 12px 0 18px rgba(255,255,255,.82),
-        inset -12px 0 22px rgba(185,115,148,.12),
-        0 30px 50px rgba(104,57,78,.22);
-      animation: bottle-float 5s ease-in-out infinite;
-    }
-    .bottle::before {
-      position: absolute;
-      top: -46px;
-      left: 58px;
-      width: 75px;
-      height: 46px;
-      border: 2px solid rgba(255,255,255,.8);
-      border-radius: 10px 10px 3px 3px;
-      background: linear-gradient(90deg, #b98c57, #f3dfb7 45%, #ba915e);
-      box-shadow: 0 7px 12px rgba(107,62,74,.15);
-      content: "";
-    }
-    .bottle::after {
-      position: absolute;
-      right: 14px;
-      bottom: 0;
-      left: 14px;
-      height: 35%;
-      border-radius: 0 0 18px 18px;
-      background: linear-gradient(180deg, rgba(238,199,165,.12), rgba(223,175,138,.4));
-      content: "";
-    }
-    .label {
-      position: absolute;
-      z-index: 2;
-      top: 95px;
-      left: 24px;
-      width: 143px;
-      min-height: 77px;
-      display: grid;
-      align-content: center;
-      justify-items: center;
-      border: 2px solid #e4c27d;
-      border-radius: 5px;
-      color: #f9e8c2;
-      background: linear-gradient(140deg, #4a2b3c, #7a405a 60%, #392335);
-      box-shadow: 0 8px 16px rgba(67,39,52,.22), inset 0 0 0 3px rgba(241,213,159,.13);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 14px;
-      letter-spacing: .16em;
-      text-align: center;
-      animation: label-apply 5s ease-in-out infinite;
-    }
-    .label small { display: block; margin-top: 4px; font-family: Arial, sans-serif; font-size: 8px; letter-spacing: .2em; }
-    .sparkle { position: absolute; z-index: 2; color: #fff; text-shadow: 0 1px 12px #fff; animation: twinkle 2.6s ease-in-out infinite; }
-    .s1 { top: 12%; left: 8%; font-size: 25px; }
-    .s2 { top: 18%; right: 8%; font-size: 20px; animation-delay: .8s; }
-    .s3 { bottom: 16%; left: 10%; font-size: 19px; animation-delay: 1.5s; }
-    .stage-caption {
-      position: absolute;
-      right: 18px;
-      bottom: 14px;
-      left: 18px;
-      z-index: 3;
-      color: #785a6b;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 13px;
-      letter-spacing: .08em;
-      text-align: center;
-    }
-    @keyframes bottle-float {
-      0%, 100% { transform: translateY(0) rotate(-1deg); }
-      50% { transform: translateY(-8px) rotate(1deg); }
-    }
-    @keyframes label-apply {
-      0%, 12% { opacity: .55; transform: translateY(-18px) rotate(-7deg) scale(.96); }
-      32%, 75%, 100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
-      82% { transform: translateY(1px) scale(1.02); }
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: .45; transform: scale(.85); }
-      50% { opacity: 1; transform: scale(1.15); }
-    }
-
-    /* Sections */
-    section { padding: 74px 0; }
-    .section-heading { max-width: 760px; margin: 0 auto 32px; text-align: center; }
-    .section-heading h2 {
-      margin: 0 0 10px;
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(30px, 4vw, 42px);
-      line-height: 1.2;
-    }
-    .section-heading p { margin: 0; color: var(--muted); }
-    .about-copy { max-width: 940px; margin: auto; color: #5c4b5e; }
-    .about-copy p { margin: 0 0 15px; }
-
-    .soft-bg {
-      background:
-        radial-gradient(ellipse at 12% 0%, rgba(255,255,255,.8), transparent 38%),
-        linear-gradient(145deg, #fff9fb, #f8e8ef 55%, #fff9fb);
-    }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card {
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: rgba(255,255,255,.82);
-      box-shadow: 0 10px 28px rgba(117,71,92,.05);
-    }
-    .card h3 { margin: 0 0 8px; font-size: 18px; }
-    .card p { margin: 0; color: var(--muted); font-size: 14px; }
-    .number { margin-bottom: 10px; color: var(--pink-dark); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
-
-    /* Materials */
-    .materials { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
-    .mat-btn {
-      padding: 9px 18px;
-      border: 1px solid rgba(189,100,137,.28);
-      border-radius: 999px;
-      color: var(--pink-dark);
-      background: rgba(255,255,255,.82);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s ease;
-    }
-    .mat-btn:hover, .mat-btn.active {
-      background: var(--pink);
-      color: #fff;
-      border-color: var(--pink);
-    }
-    .mat-note {
-      max-width: 680px;
-      margin: 16px auto 0;
-      padding: 12px 18px;
-      border-radius: 12px;
-      background: rgba(255,255,255,.78);
-      border: 1px solid var(--line);
-      color: #5c4b5e;
-      font-size: 14px;
-      text-align: center;
-    }
-
-    /* Products */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      max-width: 1060px;
-      margin: 0 auto 24px;
-    }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .filter-btn.active, .filter-btn:hover {
-      background: var(--rose);
-      color: var(--pink-dark);
-      border-color: var(--pink);
-    }
-    .search-input {
-      min-width: 220px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #fff;
-      color: var(--ink);
-      font-size: 13px;
-    }
-
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      max-width: 1060px;
-      margin: 0 auto;
-    }
-    .product-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: rgba(255,255,255,.94);
-      overflow: hidden;
-      box-shadow: 0 10px 26px rgba(117,71,92,.06);
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-    .product-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 16px 34px rgba(117,71,92,.11);
-    }
-    .product-thumb {
-      position: relative;
-      height: 210px;
-      background: #ffffff;
-      border-bottom: 1px solid var(--line);
-      display: grid;
-      place-items: center;
-      padding: 12px;
-      overflow: hidden;
-      cursor: zoom-in;
-    }
-    .product-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      transition: transform .3s ease;
-    }
-    .product-card:hover .product-thumb img { transform: scale(1.04); }
-    .zoom-badge {
-      position: absolute;
-      right: 10px;
-      bottom: 10px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(57, 37, 59, .78);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .placeholder-plaque {
-      padding: 13px 20px;
-      border: 1.5px solid #d7b26d;
-      border-radius: 6px;
-      background: linear-gradient(140deg, #4a2b3c, #7a405a);
-      color: #f9e8c2;
-      font-family: Georgia, serif;
-      font-size: 13px;
-      letter-spacing: .12em;
-      text-align: center;
-    }
-    .product-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .product-meta {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: var(--pink-dark);
-      margin-bottom: 6px;
-    }
-    .product-title { margin: 0 0 6px; font-size: 17px; }
-    .product-desc { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
-    .product-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid var(--line);
-      font-size: 12px;
-      color: #685568;
-    }
-
-    /* Contact */
-    .contact {
-      color: #fff9fc;
-      background:
-        radial-gradient(ellipse at 80% 15%, rgba(255,255,255,.22), transparent 34%),
-        linear-gradient(130deg, #6d405f, #a8587b 58%, #c87d9b);
-    }
-    .contact .section-heading p { color: #f6e5ed; }
-    .contact .eyebrow { color: #ffe7f0; }
-    .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-    .contact-card { padding: 21px; border: 1px solid rgba(255,255,255,.23); border-radius: 12px; background: rgba(255,255,255,.1); }
-    .contact-card h3 { margin: 0 0 6px; color: #ffe7f0; font-size: 14px; }
-    .contact-card p { margin: 0; overflow-wrap: anywhere; }
-    .contact-card a { text-decoration: underline; text-underline-offset: 3px; }
-    .copy-wechat {
-      margin-left: 8px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255,255,255,.45);
-      background: rgba(255,255,255,.16);
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .copy-wechat:hover { background: rgba(255,255,255,.3); }
-
-    footer { padding: 22px 0; color: var(--muted); background: #fffafa; font-size: 13px; }
-    .footer-row { display: flex; justify-content: space-between; gap: 16px; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(45, 24, 43, .65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: min(620px, 100%);
-      max-height: 90vh;
-      overflow-y: auto;
-      background: #fffdfd;
-      color: var(--ink);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(35, 15, 32, .3);
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; }
-    .modal-head h3 { margin: 0; font-size: 20px; }
-    .close-btn {
-      border: none;
-      background: var(--rose);
-      color: var(--pink-dark);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      font-size: 14px;
-      background: #fff;
-    }
-    pre.code-out {
-      background: #281726;
-      color: #ffe8f2;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      overflow-x: auto;
-      white-space: pre-wrap;
-    }
-    .lightbox-img {
-      width: 100%;
-      max-height: 400px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #ffffff;
-      border: 1px solid var(--line);
-      padding: 10px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 900px) {
-      .product-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 800px) {
-      .nav-links { display: none; }
-      .hero-grid { grid-template-columns: 1fr; }
-      .stage { min-height: 380px; }
-      .grid-3 { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 560px) {
-      .container { width: min(100% - 28px, 1160px); }
-      .hero { padding: 58px 0; }
-      .stage { min-height: 340px; }
-      .grid-3, .product-grid, .contact-grid { grid-template-columns: 1fr; }
-      .footer-row { flex-direction: column; }
-      section { padding: 60px 0; }
-    }
+    body { font-family: 'Inter', sans-serif; background: #0a0d12; color: #f1f5f9; }
+    .card { background: #121720; border: 1px solid #1e293b; border-radius: 14px; }
+    .gold { color: #f59e0b; }
+    .btn-gold { background: #f59e0b; color: #0a0d12; font-weight: 600; }
+    .btn-gold:hover { background: #d97706; }
   </style>
 </head>
-<body>
-  <header>
-    <div class="container nav">
-      <a class="brand" href="#home"><span class="brand-mark">MT</span><span>MingTu Nameplate</span></a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#about">About</a>
-        <a href="#materials">Materials</a>
-        <a href="#products">Products</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <div class="nav-actions">
-        <button class="button light sm" type="button" id="openAddProductBtn">+ Add Product</button>
-        <a class="button sm" href="#contact">Contact Us</a>
+<body class="min-h-screen p-4 md:p-8">
+
+  <div class="max-w-7xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 card p-5">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">SSE Boss <span class="gold">Dashboard</span></h1>
+        <p class="text-sm text-slate-400">Live Expense Tracker & Daily Task Monitor (Firebase Sync)</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <select id="regionFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-sm rounded-lg px-3 py-2">
+          <option value="ALL">All Regions</option>
+          <option value="Central (Lahore)">Central (Lahore)</option>
+          <option value="North (Islamabad)">North (Islamabad)</option>
+          <option value="South (Karachi)">South (Karachi)</option>
+          <option value="East (Multan)">East (Multan)</option>
+          <option value="West (Peshawar)">West (Peshawar)</option>
+        </select>
+        <span id="connStatus" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Demo Mode</span>
+        <button onclick="openConfig()" class="text-xs px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800">Sync Settings</button>
+        <button onclick="exportRegionCSV()" class="btn-gold text-xs px-4 py-2 rounded-lg">Export Region CSV</button>
       </div>
     </div>
-  </header>
 
-  <main>
-    <section class="hero silk" id="home">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">Custom Metal Nameplate Solutions</div>
-          <h1>Beautiful Details. Made Just for Your Brand.</h1>
-          <p>
-            MingTu Nameplate creates custom metal nameplates, perfume labels,
-            tags, badges, and accessories. Choose your material, share your
-            design, and let us help bring your idea to life.
-          </p>
-          <div class="actions">
-            <a class="button" href="#contact">Request a Quote</a>
-            <a class="button light" href="#products">Explore Products</a>
-          </div>
-        </div>
-        <div class="stage" role="img" aria-label="Showcase image of custom metal perfume labels by MingTu Nameplate">
-          <span class="sparkle s1">✦</span>
-          <span class="sparkle s2">✧</span>
-          <span class="sparkle s3">✦</span>
-          <img
-            id="heroBannerImg"
-            class="hero-banner-img"
-            src="images/image%20(8).png"
-            alt="MingTu custom metal perfume bottle labels and plates"
-            onerror="this.style.display='none'; document.getElementById('heroBottleFallback').style.display='block';"
-          />
-          <div class="bottle" id="heroBottleFallback" style="display:none;">
-            <div class="label" id="heroLabel">MINGTU<small id="heroLabelSub">METAL NAMEPLATE</small></div>
-          </div>
-          <div class="stage-caption">A custom metal label, made for your product</div>
-        </div>
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Total Expenses</p>
+        <h2 id="kpiTotalExp" class="text-2xl font-bold mt-2 gold">Rs. 0</h2>
       </div>
-    </section>
-
-    <section id="about">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Company Profile</div>
-          <h2>Your Custom Metal Nameplate Partner</h2>
-        </div>
-        <div class="about-copy">
-          <p>
-            MingTu Nameplate (Foshan) Technology Co., Ltd. is a professional
-            manufacturer specializing in the research, production, and
-            customization of metal nameplates. With years of industry
-            experience, our company is located in Hegui Industrial Park,
-            Heshun, Lishui Town, Nanhai District, Foshan City, Guangdong, China.
-          </p>
-          <p>
-            We operate standardized production workshops and a complete
-            production line, with equipment including a 110-ton stamping press,
-            automatic punching machines, a tunnel oven, printing presses, a UV
-            curing machine, and precision screen-printing equipment. We provide
-            multi-process manufacturing using aluminum, zinc alloy, stainless
-            steel, nickel, and other metal materials.
-          </p>
-          <p>
-            Our products serve fragrance and cosmetics, electronic devices and
-            accessories, cultural and creative gifts, and other industries. We
-            work with customers to develop custom metal label solutions for
-            their products and brands.
-          </p>
-        </div>
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Pending Approvals</p>
+        <h2 id="kpiPendingExp" class="text-2xl font-bold mt-2 text-rose-400">0</h2>
       </div>
-    </section>
-
-    <section class="soft-bg" id="materials">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Materials</div>
-          <h2>Choose the Metal for Your Design</h2>
-          <p>Click a material to preview how it pairs with custom labels.</p>
-          <div class="materials" id="materialButtons">
-            <button class="mat-btn active" type="button" data-mat="Aluminum" data-note="Aluminum: Lightweight, corrosion-resistant, great for stamped or printed labels.">Aluminum</button>
-            <button class="mat-btn" type="button" data-mat="Zinc Alloy" data-note="Zinc Alloy: Ideal for 3D relief perfume labels, hang tags, and sculptural emblems.">Zinc Alloy</button>
-            <button class="mat-btn" type="button" data-mat="Stainless Steel" data-note="Stainless Steel: High durability with crisp etching or laser detailing.">Stainless Steel</button>
-            <button class="mat-btn" type="button" data-mat="Nickel" data-note="Nickel: Ultra-thin metallic transfer stickers with sharp fine edges.">Nickel</button>
-            <button class="mat-btn" type="button" data-mat="Other Metals" data-note="Other Metals: Brass and custom alloys tailored to brand packaging.">Other Metals</button>
-          </div>
-          <div class="mat-note" id="materialNote">Aluminum: Lightweight, corrosion-resistant, great for stamped or printed labels.</div>
-        </div>
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Active Tasks</p>
+        <h2 id="kpiActiveTasks" class="text-2xl font-bold mt-2 text-sky-400">0</h2>
       </div>
-    </section>
-
-    <section id="products">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Core Products</div>
-          <h2>Custom Labels, Nameplates &amp; Accessories</h2>
-          <p>Click any product image to view full details or request a custom quote.</p>
-        </div>
-
-        <div class="toolbar">
-          <div class="filters" id="categoryFilters"></div>
-          <input class="search-input" type="search" id="productSearch" placeholder="Search products..." aria-label="Search products" />
-        </div>
-
-        <div class="product-grid" id="productGrid"></div>
+      <div class="card p-5">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Completed Tasks</p>
+        <h2 id="kpiDoneTasks" class="text-2xl font-bold mt-2 text-emerald-400">0</h2>
       </div>
-    </section>
-
-    <section class="soft-bg" id="advantages">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Our Advantages</div>
-          <h2>Thoughtful Customization, Careful Production</h2>
-          <p>
-            Product testing options described in the company profile include
-            fragrance compatibility, alcohol resistance, temperature cycling,
-            cross-hatch adhesion, peel strength, and abrasion resistance tests.
-          </p>
-        </div>
-        <div class="grid-3">
-          <article class="card">
-            <div class="number">01</div>
-            <h3>Made to Your Requirements</h3>
-            <p>Choose a metal material and share your design and product requirements.</p>
-          </article>
-          <article class="card">
-            <div class="number">02</div>
-            <h3>Multiple Production Processes</h3>
-            <p>Production equipment and processes support custom nameplate manufacturing.</p>
-          </article>
-          <article class="card">
-            <div class="number">03</div>
-            <h3>Product Testing Options</h3>
-            <p>Testing options include adhesion, peel strength, and abrasion resistance.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="contact" id="contact">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Contact Us</div>
-          <h2>Let’s Create Something Made for You</h2>
-          <p>Contact Kate to discuss your materials, design, and customization requirements.</p>
-        </div>
-        <div class="contact-grid">
-          <div class="contact-card"><h3>Contact Person</h3><p>Kate</p></div>
-          <div class="contact-card"><h3>WhatsApp</h3><p><a href="https://wa.me/8619022443132" target="_blank" rel="noopener">+86 19022443132</a></p></div>
-          <div class="contact-card">
-            <h3>WeChat</h3>
-            <p>
-              <span id="wechatId">19022443132</span>
-              <button class="copy-wechat" type="button" id="copyWechatBtn">Copy ID</button>
-            </p>
-          </div>
-          <div class="contact-card">
-            <h3>Address</h3>
-            <p>Building 3, No. 8 Hegui Middle Road, Hegui Industrial Park, Heshun, Lishui Town, Nanhai District, Foshan City, Guangdong, China</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container footer-row">
-      <span>© <span id="year"></span> MingTu Nameplate (Foshan) Technology Co., Ltd.</span>
-      <span>Custom Metal Nameplates &amp; Labels</span>
     </div>
-  </footer>
 
-  <!-- Modal 1: Add Product & Generate GitHub Snippet -->
-  <div class="modal-backdrop" id="addModal" aria-hidden="true">
-    <div class="modal">
-      <div class="modal-head">
-        <h3>Add New Product (添加新产品)</h3>
-        <button class="close-btn" type="button" id="closeAddModalBtn">✕</button>
+    <!-- Expenses Table -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Expense Approvals</h3>
       </div>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">
-        Upload an image to preview it live, then upload the image file into your GitHub <code>images/</code> folder and copy the generated object into <code>PRODUCTS_DATA</code>.
-      </p>
-      <form id="addProductForm">
-        <div class="field">
-          <label for="pName">Product Name *</label>
-          <input id="pName" type="text" required placeholder="e.g., Luxury Perfume Bottle Label" />
-        </div>
-        <div class="field">
-          <label for="pCategory">Category *</label>
-          <select id="pCategory">
-            <option value="Perfume Labels">Perfume Labels</option>
-            <option value="Metal Nameplates">Metal Nameplates</option>
-            <option value="Tags & Charms">Tags &amp; Charms</option>
-            <option value="Badges & Pins">Badges &amp; Pins</option>
-            <option value="Nickel & Transfer">Nickel &amp; Transfer</option>
-            <option value="Cultural Gifts">Cultural Gifts</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="pMaterial">Material</label>
-          <input id="pMaterial" type="text" value="Zinc Alloy / Aluminum" />
-        </div>
-        <div class="field">
-          <label for="pFile">Select Image File (Browser Preview)</label>
-          <input id="pFile" type="file" accept="image/*" />
-        </div>
-        <div class="field">
-          <label for="pPath">GitHub Image Path (inside <code>images/</code>)</label>
-          <input id="pPath" type="text" placeholder="images/image (10).png" />
-        </div>
-        <div class="field">
-          <label for="pDesc">Description</label>
-          <textarea id="pDesc" rows="2" placeholder="Custom finish, plating color, or packaging details..."></textarea>
-        </div>
-        <button class="button" type="submit">Preview on Page &amp; Generate Code</button>
-      </form>
-      <div id="snippetBox" style="display:none; margin-top:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong style="font-size:13px;">Copy into <code>PRODUCTS_DATA</code>（中文：复制到代码中保存）：</strong>
-          <button class="button light sm" type="button" id="copySnippetBtn">Copy Code</button>
-        </div>
-        <pre class="code-out" id="snippetCode"></pre>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-3 pr-4">Title</th>
+              <th class="py-3 pr-4">Region</th>
+              <th class="py-3 pr-4">Engineer</th>
+              <th class="py-3 pr-4">Category</th>
+              <th class="py-3 pr-4">Amount</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="expenseRows" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tasks Table -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Daily SSE Tasks</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-3 pr-4">Task Title</th>
+              <th class="py-3 pr-4">Region</th>
+              <th class="py-3 pr-4">Assigned To</th>
+              <th class="py-3 pr-4">Priority</th>
+              <th class="py-3 pr-4">Date</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3 text-right">Update</th>
+            </tr>
+          </thead>
+          <tbody id="taskRows" class="divide-y divide-slate-800/70"></tbody>
+        </table>
       </div>
     </div>
   </div>
 
-  <!-- Modal 2: Product Detail & Image Zoom Lightbox -->
-  <div class="modal-backdrop" id="viewModal" aria-hidden="true">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="viewTitle">Product Details</h3>
-        <button class="close-btn" type="button" id="closeViewModalBtn">✕</button>
-      </div>
-      <div id="viewMedia"></div>
-      <p style="font-size:12px; font-weight:800; color:var(--pink-dark); text-transform:uppercase; margin:0 0 6px;" id="viewMeta"></p>
-      <p style="font-size:14px; color:var(--muted); margin:0 0 16px;" id="viewDesc"></p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a class="button" id="viewWaBtn" href="#" target="_blank" rel="noopener">Inquire on WhatsApp</a>
-        <button class="button light" type="button" id="closeViewModalBtn2">Close</button>
+  <!-- Firebase Config Modal -->
+  <div id="configModal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-lg space-y-4">
+      <h3 class="text-lg font-bold">Firebase Sync Config</h3>
+      <p class="text-xs text-slate-400">Apna Firebase Web App config JSON nechy paste karein (Settings → General → Your Apps).</p>
+      <textarea id="firebaseJsonInput" rows="8" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-200" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeConfig()" class="px-4 py-2 text-xs rounded-lg border border-slate-700">Cancel</button>
+        <button onclick="saveConfig()" class="btn-gold px-4 py-2 text-xs rounded-lg">Save & Connect</button>
       </div>
     </div>
   </div>
 
   <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
+    // Optional: Hardcode your firebaseConfig here so your boss doesn't have to paste it manually
+    const HARDCODED_FIREBASE_CONFIG = null;
 
-    // =========================================================================
-    // 中文产品管理说明（在 GitHub 上添加新产品和图片）
-    // 1. 将图片放入 GitHub 仓库的 "images" 文件夹中（image (1).png 至 image (9).png）。
-    // 2. 如需添加新产品，复制下方任意一个 { ... } 对象粘贴到数组末尾，
-    //    修改 name、category、material、image 和 desc 后保存并 Commit 即可。
-    // =========================================================================
-    const PRODUCTS_DATA = [
-      {
-        name: "Chinese Cultural Bookmarks & Vanity Mirrors",
-        category: "Cultural Gifts",
-        material: "Brass / Zinc Alloy / Enamel",
-        image: "images/image (1).png",
-        desc: "Intricate hollow-carved metal bookmarks with tassels and enamel pocket vanity mirrors."
-      },
-      {
-        name: "Brushed Metal Brand Nameplates",
-        category: "Metal Nameplates",
-        material: "Stainless Steel / Brass / Aluminum",
-        image: "images/image (2).png",
-        desc: "Custom geometric, shield, and crest-shaped metal brand plaques in gold, silver, rose gold, and black."
-      },
-      {
-        name: "Electroformed Nickel & Metallic Transfer Stickers",
-        category: "Nickel & Transfer",
-        material: "Nickel / Electroformed Metal",
-        image: "images/image (3).png",
-        desc: "Ultra-thin self-adhesive metallic letterings, emblems, and fine-line logo transfer decals."
-      },
-      {
-        name: "Custom Enamel Pins & Lapel Badges",
-        category: "Badges & Pins",
-        material: "Zinc Alloy / Hard & Soft Enamel",
-        image: "images/image (4).png",
-        desc: "Vibrant colored enamel badges, antique brass pins, and custom commemorative emblems."
-      },
-      {
-        name: "Hollow-Etched Brass Keychains & Bookmarks",
-        category: "Cultural Gifts",
-        material: "Etched Brass",
-        image: "images/image (5).png",
-        desc: "Precision photo-etched floral filigree keychains and luxury hollow-cut metal bookmarks."
-      },
-      {
-        name: "Custom Metal Hang Tags & Fragrance Charms",
-        category: "Tags & Charms",
-        material: "Zinc Alloy / Rose Gold / Antique Brass",
-        image: "images/image (6).png",
-        desc: "Bespoke bottle neck charms, hammered copper tags, and luxury brand pendants."
-      },
-      {
-        name: "3D Embossed Floral & Crest Metal Plaques",
-        category: "Metal Nameplates",
-        material: "Zinc Alloy / Die-Cast Metal",
-        image: "images/image (7).png",
-        desc: "High-relief 3D sculpted floral and royal crest labels with textured backgrounds."
-      },
-      {
-        name: "Curved & Die-Cast Perfume Bottle Plates",
-        category: "Perfume Labels",
-        material: "Zinc Alloy / Aluminum",
-        image: "images/image (8).png",
-        desc: "Curved and flat luxury perfume bottle labels with enamel fill and mirror-polished plating."
-      },
-      {
-        name: "Luxury Fragrance & Spirit Metal Labels",
-        category: "Perfume Labels",
-        material: "Aluminum / Zinc Alloy",
-        image: "images/image (9).png",
-        desc: "Custom embossed, printed, and diamond-cut metal labels for perfume bottles and premium packaging."
-      }
+    let db = null;
+    let tasks = [
+      { id: "TASK-101", title: "Cisco Switch Port Fault — Cantt Branch", region: "Central (Lahore)", assignedTo: "Ali Raza", priority: "High", status: "In Progress", date: "2027-01-01" },
+      { id: "TASK-102", title: "UniFi AP Down — Islamabad Office", region: "North (Islamabad)", assignedTo: "Usman Tariq", priority: "Medium", status: "Completed", date: "2027-01-01" }
+    ];
+    let expenses = [
+      { id: "EXP-201", title: "Cat6 Cable & Connectors", region: "Central (Lahore)", engineer: "Ali Raza", category: "Hardware", amount: 4500, status: "Pending", date: "2027-01-01", linkedTaskId: "TASK-101" },
+      { id: "EXP-202", title: "Site Visit Fuel", region: "North (Islamabad)", engineer: "Usman Tariq", category: "Travel", amount: 2200, status: "Approved", date: "2027-01-01", linkedTaskId: "TASK-102" }
     ];
 
-    let activeCategory = "All";
-    let uploadedDataUrl = "";
+    function initFirebase(cfg) {
+      if (!cfg || !cfg.projectId) return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        db = firebase.firestore();
+        document.getElementById("connStatus").textContent = "Live Firebase Connected";
+        document.getElementById("connStatus").className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
 
-    const productGrid = document.getElementById("productGrid");
-    const categoryFilters = document.getElementById("categoryFilters");
-    const productSearch = document.getElementById("productSearch");
-
-    function getCategories() {
-      return ["All", ...new Set(PRODUCTS_DATA.map((p) => p.category))];
+        db.collection("tasks").onSnapshot(snap => {
+          tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        });
+        db.collection("expenses").onSnapshot(snap => {
+          expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        });
+      } catch (e) {
+        alert("Firebase connection error: " + e.message);
+      }
     }
 
-    function renderFilters() {
-      categoryFilters.innerHTML = getCategories()
-        .map(
-          (cat) =>
-            `<button class="filter-btn ${cat === activeCategory ? "active" : ""}" type="button" data-cat="${cat}">${cat}</button>`
-        )
-        .join("");
+    function setExpenseStatus(id, status) {
+      if (db) {
+        db.collection("expenses").doc(id).update({ status });
+      } else {
+        const item = expenses.find(e => e.id === id);
+        if (item) item.status = status;
+        renderAll();
+      }
     }
 
-    function renderProducts() {
-      const q = productSearch.value.trim().toLowerCase();
-      const filtered = PRODUCTS_DATA.filter((item) => {
-        const matchesCat = activeCategory === "All" || item.category === activeCategory;
-        const matchesQuery =
-          !q ||
-          item.name.toLowerCase().includes(q) ||
-          item.material.toLowerCase().includes(q) ||
-          item.desc.toLowerCase().includes(q);
-        return matchesCat && matchesQuery;
+    function setTaskStatus(id, status) {
+      if (db) {
+        db.collection("tasks").doc(id).update({ status });
+      } else {
+        const item = tasks.find(t => t.id === id);
+        if (item) item.status = status;
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      const region = document.getElementById("regionFilter").value;
+      const fTasks = region === "ALL" ? tasks : tasks.filter(t => t.region === region);
+      const fExpenses = region === "ALL" ? expenses : expenses.filter(e => e.region === region);
+
+      const totalExp = fExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      document.getElementById("kpiTotalExp").textContent = "Rs. " + totalExp.toLocaleString();
+      document.getElementById("kpiPendingExp").textContent = fExpenses.filter(e => e.status === "Pending").length;
+      document.getElementById("kpiActiveTasks").textContent = fTasks.filter(t => t.status !== "Completed").length;
+      document.getElementById("kpiDoneTasks").textContent = fTasks.filter(t => t.status === "Completed").length;
+
+      document.getElementById("expenseRows").innerHTML = fExpenses.map(e => `
+        <tr>
+          <td class="py-3 pr-4 font-medium">${e.title || "-"}</td>
+          <td class="py-3 pr-4 text-slate-300">${e.region || "-"}</td>
+          <td class="py-3 pr-4 text-slate-300">${e.engineer || "-"}</td>
+          <td class="py-3 pr-4 text-slate-400">${e.category || "-"}</td>
+          <td class="py-3 pr-4 font-semibold gold">Rs. ${Number(e.amount || 0).toLocaleString()}</td>
+          <td class="py-3 pr-4">
+            <span class="text-xs px-2 py-1 rounded-full ${e.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' : e.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400'}">${e.status || "Pending"}</span>
+          </td>
+          <td class="py-3 text-right space-x-1 whitespace-nowrap">
+            <button onclick="setExpenseStatus('${e.id}', 'Approved')" class="text-xs px-2.5 py-1 rounded bg-emerald-600/80 hover:bg-emerald-600">Approve</button>
+            <button onclick="setExpenseStatus('${e.id}', 'Rejected')" class="text-xs px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-600">Reject</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-500">No expenses found.</td></tr>`;
+
+      document.getElementById("taskRows").innerHTML = fTasks.map(t => `
+        <tr>
+          <td class="py-3 pr-4 font-medium">${t.title || "-"}</td>
+          <td class="py-3 pr-4 text-slate-300">${t.region || "-"}</td>
+          <td class="py-3 pr-4 text-slate-300">${t.assignedTo || "-"}</td>
+          <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded ${t.priority === 'High' ? 'bg-rose-500/15 text-rose-400' : 'bg-slate-700/60 text-slate-300'}">${t.priority || "Medium"}</span></td>
+          <td class="py-3 pr-4 text-slate-400">${t.date || "-"}</td>
+          <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded-full ${t.status === 'Completed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${t.status || "In Progress"}</span></td>
+          <td class="py-3 text-right">
+            <button onclick="setTaskStatus('${t.id}', '${t.status === 'Completed' ? 'In Progress' : 'Completed'}')" class="text-xs px-2.5 py-1 rounded border border-slate-700 hover:bg-slate-800">
+              ${t.status === 'Completed' ? 'Reopen' : 'Mark Done'}
+            </button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-500">No tasks found.</td></tr>`;
+    }
+
+    function exportRegionCSV() {
+      const regions = {};
+      tasks.forEach(t => {
+        const r = t.region || "Unknown";
+        regions[r] = regions[r] || { totalTasks: 0, completedTasks: 0, totalExp: 0, approvedExp: 0 };
+        regions[r].totalTasks++;
+        if (t.status === "Completed") regions[r].completedTasks++;
+      });
+      expenses.forEach(e => {
+        const r = e.region || "Unknown";
+        regions[r] = regions[r] || { totalTasks: 0, completedTasks: 0, totalExp: 0, approvedExp: 0 };
+        regions[r].totalExp += Number(e.amount || 0);
+        if (e.status === "Approved") regions[r].approvedExp += Number(e.amount || 0);
       });
 
-      if (!filtered.length) {
-        productGrid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:var(--muted);">No matching products found.</p>`;
-        return;
-      }
-
-      productGrid.innerHTML = filtered
-        .map((item) => {
-          const idx = PRODUCTS_DATA.indexOf(item);
-          const waText = encodeURIComponent(
-            `Hello Kate, I'm interested in: ${item.name} (${item.material}).`
-          );
-          const rawSrc = item.image.trim();
-          const imgSrc = rawSrc.startsWith("data:") ? rawSrc : encodeURI(rawSrc);
-          return `
-            <article class="product-card">
-              <div class="product-thumb" data-index="${idx}" title="Click to zoom">
-                <img src="${imgSrc}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-                <div class="placeholder-plaque" style="display:none;">MINGTU<br><small style="font-size:9px;letter-spacing:.12em;">${item.image}</small></div>
-                <span class="zoom-badge">Zoom</span>
-              </div>
-              <div class="product-body">
-                <div>
-                  <div class="product-meta">${item.category}</div>
-                  <h3 class="product-title">${item.name}</h3>
-                  <p class="product-desc">${item.desc}</p>
-                </div>
-                <div class="product-foot">
-                  <span>${item.material}</span>
-                  <a class="button sm" href="https://wa.me/8619022443132?text=${waText}" target="_blank" rel="noopener">Inquire</a>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    categoryFilters.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-      activeCategory = btn.dataset.cat;
-      renderFilters();
-      renderProducts();
-    });
-
-    productSearch.addEventListener("input", renderProducts);
-
-    // Interactive Material Selector
-    const heroLabelSub = document.getElementById("heroLabelSub");
-    const materialNote = document.getElementById("materialNote");
-    document.getElementById("materialButtons").addEventListener("click", (e) => {
-      const btn = e.target.closest(".mat-btn");
-      if (!btn) return;
-      document.querySelectorAll(".mat-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (heroLabelSub) heroLabelSub.textContent = btn.dataset.mat.toUpperCase();
-      materialNote.textContent = btn.dataset.note;
-    });
-
-    // Copy WeChat ID
-    const copyWechatBtn = document.getElementById("copyWechatBtn");
-    copyWechatBtn.addEventListener("click", async () => {
-      const id = document.getElementById("wechatId").textContent.trim();
-      try {
-        await navigator.clipboard.writeText(id);
-        copyWechatBtn.textContent = "Copied!";
-        setTimeout(() => (copyWechatBtn.textContent = "Copy ID"), 1800);
-      } catch {
-        copyWechatBtn.textContent = id;
-      }
-    });
-
-    // Lightbox Preview Modal
-    const viewModal = document.getElementById("viewModal");
-    productGrid.addEventListener("click", (e) => {
-      const thumb = e.target.closest(".product-thumb");
-      if (!thumb) return;
-      const item = PRODUCTS_DATA[Number(thumb.dataset.index)];
-      if (!item) return;
-
-      document.getElementById("viewTitle").textContent = item.name;
-      document.getElementById("viewMeta").textContent = `${item.category} • ${item.material}`;
-      document.getElementById("viewDesc").textContent = item.desc;
-      const waText = encodeURIComponent(`Hello Kate, I'd like a quote for: ${item.name} (${item.material}).`);
-      document.getElementById("viewWaBtn").href = `https://wa.me/8619022443132?text=${waText}`;
-
-      const mediaBox = document.getElementById("viewMedia");
-      const rawSrc = item.image.trim();
-      const imgSrc = rawSrc.startsWith("data:") ? rawSrc : encodeURI(rawSrc);
-      mediaBox.innerHTML = `<img class="lightbox-img" src="${imgSrc}" alt="${item.name}" onerror="this.outerHTML='<div class=\\'placeholder-plaque\\' style=\\'margin-bottom:14px;\\'>MINGTU<br><small>${item.image}</small></div>';" />`;
-
-      viewModal.classList.add("open");
-    });
-
-    ["closeViewModalBtn", "closeViewModalBtn2"].forEach((id) => {
-      document.getElementById(id).addEventListener("click", () => viewModal.classList.remove("open"));
-    });
-    viewModal.addEventListener("click", (e) => {
-      if (e.target === viewModal) viewModal.classList.remove("open");
-    });
-
-    // Add Product & Code Generator Modal
-    const addModal = document.getElementById("addModal");
-    const pFile = document.getElementById("pFile");
-    const pPath = document.getElementById("pPath");
-    const snippetBox = document.getElementById("snippetBox");
-    const snippetCode = document.getElementById("snippetCode");
-    const copySnippetBtn = document.getElementById("copySnippetBtn");
-
-    document.getElementById("openAddProductBtn").addEventListener("click", () => addModal.classList.add("open"));
-    document.getElementById("closeAddModalBtn").addEventListener("click", () => addModal.classList.remove("open"));
-    addModal.addEventListener("click", (e) => {
-      if (e.target === addModal) addModal.classList.remove("open");
-    });
-
-    pFile.addEventListener("change", () => {
-      const file = pFile.files && pFile.files[0];
-      if (!file) return;
-      if (!pPath.value.trim()) {
-        pPath.value = `images/${file.name}`;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        uploadedDataUrl = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("addProductForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = document.getElementById("pName").value.trim();
-      const category = document.getElementById("pCategory").value;
-      const material = document.getElementById("pMaterial").value.trim() || "Custom Metal";
-      const pathVal = pPath.value.trim() || "images/image (10).png";
-      const desc = document.getElementById("pDesc").value.trim() || "Custom metal nameplate product.";
-
-      PRODUCTS_DATA.push({
-        name,
-        category,
-        material,
-        image: uploadedDataUrl || pathVal,
-        desc
+      let csv = "\uFEFFRegion,Total Tasks,Completed Tasks,Total Expense (PKR),Approved Expense (PKR)\n";
+      Object.entries(regions).forEach(([r, d]) => {
+        csv += `"${r}",${d.totalTasks},${d.completedTasks},${d.totalExp},${d.approvedExp}\n`;
       });
 
-      activeCategory = "All";
-      renderFilters();
-      renderProducts();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sse_region_report.csv";
+      a.click();
+    }
 
-      snippetCode.textContent =
-        JSON.stringify({ name, category, material, image: pathVal, desc }, null, 2) + ",";
-      snippetBox.style.display = "block";
-      uploadedDataUrl = "";
-    });
-
-    copySnippetBtn.addEventListener("click", async () => {
+    function openConfig() {
+      document.getElementById("firebaseJsonInput").value = localStorage.getItem("sse_fb_config") || "";
+      document.getElementById("configModal").classList.remove("hidden");
+    }
+    function closeConfig() { document.getElementById("configModal").classList.add("hidden"); }
+    function saveConfig() {
       try {
-        await navigator.clipboard.writeText(snippetCode.textContent);
-        copySnippetBtn.textContent = "Copied!";
-        setTimeout(() => (copySnippetBtn.textContent = "Copy Code"), 1800);
-      } catch {
-        copySnippetBtn.textContent = "Select & Copy";
+        const cfg = JSON.parse(document.getElementById("firebaseJsonInput").value.trim());
+        localStorage.setItem("sse_fb_config", JSON.stringify(cfg));
+        closeConfig();
+        initFirebase(cfg);
+      } catch (e) {
+        alert("Valid JSON paste karein.");
       }
-    });
+    }
 
-    renderFilters();
-    renderProducts();
+    renderAll();
+    const saved = HARDCODED_FIREBASE_CONFIG || (localStorage.getItem("sse_fb_config") ? JSON.parse(localStorage.getItem("sse_fb_config")) : null);
+    if (saved) initFirebase(saved);
   </script>
 </body>
 </html>
