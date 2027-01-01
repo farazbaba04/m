@@ -28,7 +28,7 @@
     <div class="card p-8 w-full max-w-md space-y-5">
       <div class="text-center">
         <h1 class="text-2xl font-bold tracking-tight">LHR <span class="gold">Daily Progress</span></h1>
-        <p class="text-sm text-slate-400 mt-1">IT Operations, Emails & Expense Tracking Portal</p>
+        <p class="text-sm text-slate-400 mt-1">IT Operations, Tasks, Emails & Expense Portal</p>
       </div>
       <div class="space-y-3">
         <div>
@@ -143,24 +143,29 @@
       </div>
     </div>
 
-    <!-- Fetched Emails Inbox (Full View & Assign to Team) -->
-    <div id="emailInboxPanel" class="hidden card p-5 space-y-4 border-sky-500/30">
-      <div>
-        <h3 class="text-base font-semibold text-sky-400">Fetched Company Emails (@mulphilog.com)</h3>
-        <p class="text-xs text-slate-400">Email open kar ke detail parhein ya seedha apni team ko task assign karein.</p>
+    <!-- Tasks Table (Manual Add & Assign) -->
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-base font-semibold">Daily IT Tasks & Activity</h3>
+          <p class="text-xs text-slate-400">Manually naya task add karein aur team member ko dropdown se assign karein.</p>
+        </div>
+        <button onclick="openAddTaskModal()" class="btn-gold text-xs px-3.5 py-2 rounded-lg">+ Add Task</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
             <tr>
-              <th class="py-3 pr-4">Subject / From</th>
-              <th class="py-3 pr-4">Detected Expense</th>
+              <th class="py-3 pr-4">Date</th>
+              <th class="py-3 pr-4">Task Title</th>
               <th class="py-3 pr-4">Region</th>
-              <th class="py-3 pr-4">Assign To</th>
-              <th class="py-3 text-right">Action</th>
+              <th class="py-3 pr-4">Assigned To</th>
+              <th class="py-3 pr-4">Priority</th>
+              <th class="py-3 pr-4">Status</th>
+              <th class="py-3 text-right">Update</th>
             </tr>
           </thead>
-          <tbody id="emailInboxRows" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="taskRows" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
     </div>
@@ -190,26 +195,24 @@
       </div>
     </div>
 
-    <!-- Tasks Table -->
-    <div class="card p-5">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-semibold">Daily IT Tasks & Activity</h3>
-        <button onclick="openAddTaskModal()" class="text-xs px-3 py-1.5 rounded-lg border border-sky-500/40 text-sky-400 hover:bg-sky-500/10">+ Add Task</button>
+    <!-- Fetched Emails Inbox (Full View & Optional Assign) -->
+    <div id="emailInboxPanel" class="hidden card p-5 space-y-4 border-sky-500/30">
+      <div>
+        <h3 class="text-base font-semibold text-sky-400">Fetched Company Emails (@mulphilog.com)</h3>
+        <p class="text-xs text-slate-400">Email open kar ke detail parhein ya seedha apni team ko task assign karein.</p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
             <tr>
-              <th class="py-3 pr-4">Date</th>
-              <th class="py-3 pr-4">Task Title</th>
+              <th class="py-3 pr-4">Subject / From</th>
+              <th class="py-3 pr-4">Detected Expense</th>
               <th class="py-3 pr-4">Region</th>
-              <th class="py-3 pr-4">Assigned To</th>
-              <th class="py-3 pr-4">Priority</th>
-              <th class="py-3 pr-4">Status</th>
-              <th class="py-3 text-right">Update</th>
+              <th class="py-3 pr-4">Assign To</th>
+              <th class="py-3 text-right">Action</th>
             </tr>
           </thead>
-          <tbody id="taskRows" class="divide-y divide-slate-800/70"></tbody>
+          <tbody id="emailInboxRows" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
     </div>
@@ -257,27 +260,51 @@
     </div>
   </div>
 
-  <!-- ================= ADD TASK MODAL ================= -->
+  <!-- ================= ADD TASK MODAL (ENHANCED MANUAL ASSIGN) ================= -->
   <div id="addTaskModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-    <div class="card p-6 w-full max-w-md space-y-3">
-      <h3 class="text-base font-bold text-sky-400">Add New Task</h3>
-      <input id="tskTitle" type="text" placeholder="Task Title" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-      <input id="tskAssigned" type="text" placeholder="Assigned To (Engineer Name)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-      <select id="tskPriority" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-        <option>Medium</option>
-        <option>High</option>
-        <option>Low</option>
-      </select>
-      <select id="tskRegion" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
-        <option>Central (Lahore)</option>
-        <option>North (Islamabad)</option>
-        <option>South (Karachi)</option>
-        <option>East (Multan)</option>
-        <option>West (Peshawar)</option>
-      </select>
+    <div class="card p-6 w-full max-w-md space-y-3 border-sky-500/30">
+      <h3 class="text-base font-bold text-sky-400">Add & Assign Task Manually</h3>
+      <div>
+        <label class="text-[11px] text-slate-400">Task Title</label>
+        <input id="tskTitle" type="text" placeholder="e.g. Branch Switch Issue / Printer Setup" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400">Description / Notes</label>
+        <textarea id="tskDesc" rows="2" placeholder="Task detail ya instruction..." class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-slate-400">Assign To (Team Member)</label>
+          <select id="tskAssigned" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs"></select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Date</label>
+          <input id="tskDate" type="date" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-slate-400">Priority</label>
+          <select id="tskPriority" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+            <option>Medium</option>
+            <option>High</option>
+            <option>Low</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-400">Region</label>
+          <select id="tskRegion" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs">
+            <option>Central (Lahore)</option>
+            <option>North (Islamabad)</option>
+            <option>South (Karachi)</option>
+            <option>East (Multan)</option>
+            <option>West (Peshawar)</option>
+          </select>
+        </div>
+      </div>
       <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('addTaskModal')" class="text-xs px-3 py-2 rounded border border-slate-700">Cancel</button>
-        <button onclick="submitManualTask()" class="btn-gold text-xs px-4 py-2 rounded-lg">Save Task</button>
+        <button onclick="submitManualTask()" class="btn-gold text-xs px-4 py-2 rounded-lg">Assign Task</button>
       </div>
     </div>
   </div>
@@ -302,7 +329,6 @@
     let latestCommentData = null;
     let listenersStarted = false;
 
-    // Default month = current month (YYYY-MM)
     document.getElementById("monthFilter").value = new Date().toISOString().slice(0, 7);
 
     auth.onAuthStateChanged(async user => {
@@ -487,8 +513,13 @@
 
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
     function openAddExpenseModal() { document.getElementById("addExpenseModal").classList.remove("hidden"); }
+
     function openAddTaskModal() {
-      document.getElementById("tskAssigned").value = currentUserProfile?.name || "";
+      const sel = document.getElementById("tskAssigned");
+      sel.innerHTML = teamUsers.length
+        ? teamUsers.map(u => `<option value="${u.name}" data-email="${u.email}">${u.name} (${u.role})</option>`).join("")
+        : `<option value="${currentUserProfile.name || currentUserProfile.email}" data-email="${currentUserProfile.email}">${currentUserProfile.name || currentUserProfile.email}</option>`;
+      document.getElementById("tskDate").value = new Date().toISOString().slice(0, 10);
       document.getElementById("addTaskModal").classList.remove("hidden");
     }
 
@@ -513,18 +544,31 @@
 
     async function submitManualTask() {
       const title = document.getElementById("tskTitle").value.trim();
-      const assignedTo = document.getElementById("tskAssigned").value.trim() || currentUserProfile.name;
+      const description = document.getElementById("tskDesc").value.trim();
+      const usrSel = document.getElementById("tskAssigned");
+      const assignedTo = usrSel.value || currentUserProfile.name;
+      const assignedEmail = usrSel.options[usrSel.selectedIndex]?.dataset?.email || currentUserProfile.email;
+      const date = document.getElementById("tskDate").value || new Date().toISOString().slice(0, 10);
       const priority = document.getElementById("tskPriority").value;
       const region = document.getElementById("tskRegion").value;
       if (!title) return;
+
       const taskId = "TASK-" + Date.now();
       await db.collection("tasks").doc(taskId).set({
-        id: taskId, title, region, assignedTo,
-        assignedEmail: currentUserProfile.email,
-        priority, status: "In Progress",
-        date: new Date().toISOString().slice(0, 10)
+        id: taskId,
+        title,
+        description,
+        region,
+        assignedTo,
+        assignedEmail,
+        priority,
+        status: "In Progress",
+        date,
+        createdBy: currentUserProfile.name || currentUserProfile.email
       });
+
       document.getElementById("tskTitle").value = "";
+      document.getElementById("tskDesc").value = "";
       closeModal("addTaskModal");
     }
 
@@ -639,7 +683,6 @@
       const totalExp = fExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
       const approvedExp = fExpenses.filter(e => e.status === "Approved").reduce((s, e) => s + Number(e.amount || 0), 0);
 
-      // Header
       doc.setFillColor(10, 13, 18);
       doc.rect(0, 0, 210, 32, "F");
       doc.setTextColor(245, 158, 11);
@@ -649,7 +692,6 @@
       doc.setFontSize(10);
       doc.text(`Monthly Expense & Progress Report  |  Month: ${month || "All"}  |  Region: ${region}`, 14, 24);
 
-      // Summary Block
       doc.setTextColor(30, 41, 59);
       doc.setFontSize(11);
       doc.text(`Total Expenses: Rs. ${totalExp.toLocaleString()}`, 14, 42);
@@ -662,7 +704,6 @@
         doc.text(`Boss Comment: "${latestCommentData.text}" — ${latestCommentData.author || "Boss"}`, 14, 50, { maxWidth: 180 });
       }
 
-      // Expense Table
       doc.autoTable({
         startY: latestCommentData?.text ? 58 : 50,
         head: [["Date", "Title", "Region", "Engineer", "Category", "Amount (PKR)", "Status"]],
