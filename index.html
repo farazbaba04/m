@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSE Boss Dashboard — Live Expenses & Daily Tasks</title>
+  <title>SSE IT Portal — Login & Role-Based Dashboard</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; background: #0a0d12; color: #f1f5f9; }
@@ -19,14 +20,41 @@
 </head>
 <body class="min-h-screen p-4 md:p-8">
 
-  <div class="max-w-7xl mx-auto space-y-6">
-    <!-- Header -->
+  <!-- ================= LOGIN SCREEN ================= -->
+  <div id="loginScreen" class="min-h-[85vh] flex items-center justify-center">
+    <div class="card p-8 w-full max-w-md space-y-5">
+      <div class="text-center">
+        <h1 class="text-2xl font-bold">SSE IT <span class="gold">Portal</span></h1>
+        <p class="text-sm text-slate-400 mt-1">Sign in with your official email & password</p>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs text-slate-400">Email Address</label>
+          <input id="loginEmail" type="email" placeholder="name@company.com" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" class="w-full mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-amber-500">
+        </div>
+      </div>
+      <p id="loginError" class="text-xs text-rose-400 hidden"></p>
+      <button onclick="loginUser()" class="btn-gold w-full py-2.5 rounded-lg text-sm">Sign In</button>
+      <div class="text-center pt-2">
+        <button onclick="openConfig()" class="text-xs text-slate-400 underline hover:text-amber-400">Configure Firebase Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN DASHBOARD ================= -->
+  <div id="appScreen" class="hidden max-w-7xl mx-auto space-y-6">
+    <!-- Top Bar -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 card p-5">
       <div>
         <h1 class="text-2xl font-bold tracking-tight">SSE Boss <span class="gold">Dashboard</span></h1>
-        <p class="text-sm text-slate-400">Live Expense Tracker & Daily Task Monitor (Firebase Sync)</p>
+        <p id="userMeta" class="text-xs text-slate-400 mt-1">Logged in</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
+        <span id="roleBadge" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">ROLE</span>
         <select id="regionFilter" onchange="renderAll()" class="bg-slate-900 border border-slate-700 text-sm rounded-lg px-3 py-2">
           <option value="ALL">All Regions</option>
           <option value="Central (Lahore)">Central (Lahore)</option>
@@ -35,9 +63,40 @@
           <option value="East (Multan)">East (Multan)</option>
           <option value="West (Peshawar)">West (Peshawar)</option>
         </select>
-        <span id="connStatus" class="text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Demo Mode</span>
-        <button onclick="openConfig()" class="text-xs px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800">Sync Settings</button>
-        <button onclick="exportRegionCSV()" class="btn-gold text-xs px-4 py-2 rounded-lg">Export Region CSV</button>
+        <button id="exportBtn" onclick="exportRegionCSV()" class="btn-gold text-xs px-4 py-2 rounded-lg">Export Region CSV</button>
+        <button onclick="logoutUser()" class="text-xs px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800">Logout</button>
+      </div>
+    </div>
+
+    <!-- Admin Panel: Create Users (Visible ONLY to Admin) -->
+    <div id="adminPanel" class="hidden card p-5 space-y-4 border-amber-500/30">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-semibold gold">Admin — Create User & Assign Role</h3>
+          <p class="text-xs text-slate-400">Admin apna session lose kiye baghair naya account create kar sakta hai (secondary auth instance).</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input id="newName" type="text" placeholder="Full Name" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+        <input id="newEmail" type="email" placeholder="Email" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+        <input id="newPass" type="text" placeholder="Temp Password (6+ chars)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+        <select id="newRole" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="Sr Manager IT">Sr Manager IT</option>
+          <option value="AM IT">AM IT</option>
+          <option value="SSE IT">SSE IT</option>
+        </select>
+        <select id="newRegion" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+          <option value="ALL">All Regions</option>
+          <option value="Central (Lahore)">Central (Lahore)</option>
+          <option value="North (Islamabad)">North (Islamabad)</option>
+          <option value="South (Karachi)">South (Karachi)</option>
+          <option value="East (Multan)">East (Multan)</option>
+          <option value="West (Peshawar)">West (Peshawar)</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="adminCreateUser()" class="btn-gold text-xs px-4 py-2 rounded-lg">Create User Account</button>
+        <span id="adminMsg" class="text-xs text-emerald-400"></span>
       </div>
     </div>
 
@@ -64,7 +123,7 @@
     <!-- Expenses Table -->
     <div class="card p-5">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="text-lg font-semibold">Expense Approvals</h3>
+        <h3 class="text-lg font-semibold">Expense Tracking</h3>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
@@ -111,78 +170,162 @@
   <!-- Firebase Config Modal -->
   <div id="configModal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
     <div class="card p-6 w-full max-w-lg space-y-4">
-      <h3 class="text-lg font-bold">Firebase Sync Config</h3>
-      <p class="text-xs text-slate-400">Apna Firebase Web App config JSON nechy paste karein (Settings → General → Your Apps).</p>
-      <textarea id="firebaseJsonInput" rows="8" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-200" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      <h3 class="text-lg font-bold">Firebase Config JSON</h3>
+      <p class="text-xs text-slate-400">Firebase Console → Project Settings → General → Your Apps se JSON paste karein.</p>
+      <textarea id="firebaseJsonInput" rows="7" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-200"></textarea>
       <div class="flex justify-end gap-2">
         <button onclick="closeConfig()" class="px-4 py-2 text-xs rounded-lg border border-slate-700">Cancel</button>
-        <button onclick="saveConfig()" class="btn-gold px-4 py-2 text-xs rounded-lg">Save & Connect</button>
+        <button onclick="saveConfig()" class="btn-gold px-4 py-2 text-xs rounded-lg">Save Config</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Optional: Hardcode your firebaseConfig here so your boss doesn't have to paste it manually
+    // Optional: Apna Firebase config yahan paste kar dein taake team ko config na dalni pare
     const HARDCODED_FIREBASE_CONFIG = null;
 
-    let db = null;
-    let tasks = [
-      { id: "TASK-101", title: "Cisco Switch Port Fault — Cantt Branch", region: "Central (Lahore)", assignedTo: "Ali Raza", priority: "High", status: "In Progress", date: "2027-01-01" },
-      { id: "TASK-102", title: "UniFi AP Down — Islamabad Office", region: "North (Islamabad)", assignedTo: "Usman Tariq", priority: "Medium", status: "Completed", date: "2027-01-01" }
-    ];
-    let expenses = [
-      { id: "EXP-201", title: "Cat6 Cable & Connectors", region: "Central (Lahore)", engineer: "Ali Raza", category: "Hardware", amount: 4500, status: "Pending", date: "2027-01-01", linkedTaskId: "TASK-101" },
-      { id: "EXP-202", title: "Site Visit Fuel", region: "North (Islamabad)", engineer: "Usman Tariq", category: "Travel", amount: 2200, status: "Approved", date: "2027-01-01", linkedTaskId: "TASK-102" }
-    ];
+    let fbConfig = HARDCODED_FIREBASE_CONFIG || (localStorage.getItem("sse_fb_config") ? JSON.parse(localStorage.getItem("sse_fb_config")) : null);
+    let auth = null, db = null;
+    let currentUserProfile = null;
+    let tasks = [], expenses = [];
 
     function initFirebase(cfg) {
-      if (!cfg || !cfg.projectId) return;
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(cfg);
-        db = firebase.firestore();
-        document.getElementById("connStatus").textContent = "Live Firebase Connected";
-        document.getElementById("connStatus").className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+      if (!cfg || !cfg.projectId) return false;
+      fbConfig = cfg;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      auth.onAuthStateChanged(async user => {
+        if (!user) {
+          document.getElementById("loginScreen").classList.remove("hidden");
+          document.getElementById("appScreen").classList.add("hidden");
+          return;
+        }
+        const doc = await db.collection("users").doc(user.uid).get();
+        currentUserProfile = doc.exists
+          ? { uid: user.uid, email: user.email, ...doc.data() }
+          : { uid: user.uid, email: user.email, name: user.email, role: "Admin", region: "ALL" };
 
-        db.collection("tasks").onSnapshot(snap => {
-          tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderAll();
-        });
-        db.collection("expenses").onSnapshot(snap => {
-          expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          renderAll();
-        });
+        setupUIForRole();
+        startListeners();
+      });
+      return true;
+    }
+
+    function setupUIForRole() {
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+
+      const r = currentUserProfile.role;
+      document.getElementById("roleBadge").textContent = r;
+      document.getElementById("userMeta").textContent = `${currentUserProfile.name || currentUserProfile.email} • ${currentUserProfile.region || "ALL"}`;
+
+      // Only Admin sees User Creation Panel
+      document.getElementById("adminPanel").classList.toggle("hidden", r !== "Admin");
+
+      // Only Admin & Sr Manager IT see Region CSV Export
+      document.getElementById("exportBtn").classList.toggle("hidden", !["Admin", "Sr Manager IT", "AM IT"].includes(r));
+
+      // Lock region dropdown for AM IT / SSE IT if assigned a specific region
+      const regionSel = document.getElementById("regionFilter");
+      if (currentUserProfile.region && currentUserProfile.region !== "ALL" && r !== "Admin" && r !== "Sr Manager IT") {
+        regionSel.value = currentUserProfile.region;
+        regionSel.disabled = true;
+      } else {
+        regionSel.disabled = false;
+      }
+    }
+
+    function startListeners() {
+      db.collection("tasks").onSnapshot(snap => {
+        tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+      db.collection("expenses").onSnapshot(snap => {
+        expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderAll();
+      });
+    }
+
+    async function loginUser() {
+      if (!auth) { openConfig(); return; }
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      errEl.classList.add("hidden");
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
       } catch (e) {
-        alert("Firebase connection error: " + e.message);
+        errEl.textContent = e.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function logoutUser() {
+      if (auth) auth.signOut();
+    }
+
+    async function adminCreateUser() {
+      const name = document.getElementById("newName").value.trim();
+      const email = document.getElementById("newEmail").value.trim();
+      const pass = document.getElementById("newPass").value;
+      const role = document.getElementById("newRole").value;
+      const region = document.getElementById("newRegion").value;
+      const msgEl = document.getElementById("adminMsg");
+
+      if (!name || !email || pass.length < 6) {
+        msgEl.className = "text-xs text-rose-400";
+        msgEl.textContent = "Name, email, aur 6+ char password zaroori hai.";
+        return;
+      }
+
+      try {
+        // Secondary app so Admin stays logged in
+        const secApp = firebase.apps.find(a => a.name === "Secondary") || firebase.initializeApp(fbConfig, "Secondary");
+        const secAuth = secApp.auth();
+        const cred = await secAuth.createUserWithEmailAndPassword(email, pass);
+        await db.collection("users").doc(cred.user.uid).set({
+          name, email, role, region, createdAt: new Date().toISOString()
+        });
+        await secAuth.signOut();
+
+        msgEl.className = "text-xs text-emerald-400";
+        msgEl.textContent = `Account created: ${name} (${role})`;
+        document.getElementById("newName").value = "";
+        document.getElementById("newEmail").value = "";
+        document.getElementById("newPass").value = "";
+      } catch (e) {
+        msgEl.className = "text-xs text-rose-400";
+        msgEl.textContent = e.message;
       }
     }
 
     function setExpenseStatus(id, status) {
-      if (db) {
-        db.collection("expenses").doc(id).update({ status });
-      } else {
-        const item = expenses.find(e => e.id === id);
-        if (item) item.status = status;
-        renderAll();
-      }
+      db.collection("expenses").doc(id).update({ status });
     }
 
     function setTaskStatus(id, status) {
-      if (db) {
-        db.collection("tasks").doc(id).update({ status });
-      } else {
-        const item = tasks.find(t => t.id === id);
-        if (item) item.status = status;
-        renderAll();
-      }
+      db.collection("tasks").doc(id).update({ status });
     }
 
     function renderAll() {
+      if (!currentUserProfile) return;
+      const role = currentUserProfile.role;
       const region = document.getElementById("regionFilter").value;
-      const fTasks = region === "ALL" ? tasks : tasks.filter(t => t.region === region);
-      const fExpenses = region === "ALL" ? expenses : expenses.filter(e => e.region === region);
 
-      const totalExp = fExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-      document.getElementById("kpiTotalExp").textContent = "Rs. " + totalExp.toLocaleString();
+      let fTasks = region === "ALL" ? tasks : tasks.filter(t => t.region === region);
+      let fExpenses = region === "ALL" ? expenses : expenses.filter(e => e.region === region);
+
+      // SSE IT sees only their own assigned tasks & expenses
+      if (role === "SSE IT") {
+        const myName = (currentUserProfile.name || "").toLowerCase();
+        fTasks = fTasks.filter(t => (t.assignedTo || "").toLowerCase() === myName || (t.assignedEmail || "") === currentUserProfile.email);
+        fExpenses = fExpenses.filter(e => (e.engineer || "").toLowerCase() === myName || (e.engineerEmail || "") === currentUserProfile.email);
+      }
+
+      const canApprove = ["Admin", "Sr Manager IT"].includes(role);
+
+      document.getElementById("kpiTotalExp").textContent = "Rs. " + fExpenses.reduce((s, e) => s + Number(e.amount || 0), 0).toLocaleString();
       document.getElementById("kpiPendingExp").textContent = fExpenses.filter(e => e.status === "Pending").length;
       document.getElementById("kpiActiveTasks").textContent = fTasks.filter(t => t.status !== "Completed").length;
       document.getElementById("kpiDoneTasks").textContent = fTasks.filter(t => t.status === "Completed").length;
@@ -194,12 +337,12 @@
           <td class="py-3 pr-4 text-slate-300">${e.engineer || "-"}</td>
           <td class="py-3 pr-4 text-slate-400">${e.category || "-"}</td>
           <td class="py-3 pr-4 font-semibold gold">Rs. ${Number(e.amount || 0).toLocaleString()}</td>
-          <td class="py-3 pr-4">
-            <span class="text-xs px-2 py-1 rounded-full ${e.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' : e.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400'}">${e.status || "Pending"}</span>
-          </td>
-          <td class="py-3 text-right space-x-1 whitespace-nowrap">
-            <button onclick="setExpenseStatus('${e.id}', 'Approved')" class="text-xs px-2.5 py-1 rounded bg-emerald-600/80 hover:bg-emerald-600">Approve</button>
-            <button onclick="setExpenseStatus('${e.id}', 'Rejected')" class="text-xs px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-600">Reject</button>
+          <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded-full ${e.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' : e.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400'}">${e.status || "Pending"}</span></td>
+          <td class="py-3 text-right whitespace-nowrap space-x-1">
+            ${canApprove ? `
+              <button onclick="setExpenseStatus('${e.id}', 'Approved')" class="text-xs px-2.5 py-1 rounded bg-emerald-600/80 hover:bg-emerald-600">Approve</button>
+              <button onclick="setExpenseStatus('${e.id}', 'Rejected')" class="text-xs px-2.5 py-1 rounded bg-rose-600/80 hover:bg-rose-600">Reject</button>
+            ` : `<span class="text-xs text-slate-500">View Only</span>`}
           </td>
         </tr>
       `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-500">No expenses found.</td></tr>`;
@@ -235,12 +378,10 @@
         regions[r].totalExp += Number(e.amount || 0);
         if (e.status === "Approved") regions[r].approvedExp += Number(e.amount || 0);
       });
-
       let csv = "\uFEFFRegion,Total Tasks,Completed Tasks,Total Expense (PKR),Approved Expense (PKR)\n";
       Object.entries(regions).forEach(([r, d]) => {
         csv += `"${r}",${d.totalTasks},${d.completedTasks},${d.totalExp},${d.approvedExp}\n`;
       });
-
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -264,9 +405,7 @@
       }
     }
 
-    renderAll();
-    const saved = HARDCODED_FIREBASE_CONFIG || (localStorage.getItem("sse_fb_config") ? JSON.parse(localStorage.getItem("sse_fb_config")) : null);
-    if (saved) initFirebase(saved);
+    if (fbConfig) initFirebase(fbConfig);
   </script>
 </body>
 </html>
