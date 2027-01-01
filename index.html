@@ -39,12 +39,13 @@
       </div>
       <p id="loginError" class="text-xs text-rose-400 hidden"></p>
       <button onclick="loginUser()" class="btn-gold w-full py-2.5 rounded-lg text-sm">Sign In</button>
-      <p class="text-[11px] text-center text-slate-500">Connected to Firebase Project: dashboard-8c35a</p>
+      <p class="text-[11px] text-center text-slate-500">Connected to Firebase: dashboard-8c35a</p>
     </div>
   </div>
 
   <!-- ================= MAIN DASHBOARD ================= -->
   <div id="appScreen" class="hidden max-w-7xl mx-auto space-y-6">
+
     <!-- Top Bar -->
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 card p-5">
       <div>
@@ -75,7 +76,7 @@
       <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
         <input id="newName" type="text" placeholder="Full Name" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
         <input id="newEmail" type="email" placeholder="Email" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-        <input id="newPass" type="text" placeholder="Temp Password (6+ chars)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+        <input id="newPass" type="text" placeholder="Password (6+ chars)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
         <select id="newRole" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
           <option value="Sr Manager IT">Sr Manager IT</option>
           <option value="AM IT">AM IT</option>
@@ -113,6 +114,28 @@
       <div class="card p-5">
         <p class="text-xs text-slate-400 uppercase tracking-wider">Completed Tasks</p>
         <h2 id="kpiDoneTasks" class="text-2xl font-bold mt-2 text-emerald-400">0</h2>
+      </div>
+    </div>
+
+    <!-- Fetched Emails Inbox (Assign to Team) -->
+    <div id="emailInboxPanel" class="hidden card p-5 space-y-4 border-sky-500/30">
+      <div>
+        <h3 class="text-lg font-semibold text-sky-400">Fetched Emails (faraz.nadeem)</h3>
+        <p class="text-xs text-slate-400">Unassigned emails ko select kar ke seedha apni team ko task assign karein. Expense agar email mein ho to khud add ho jayega.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-3 pr-4">Subject / From</th>
+              <th class="py-3 pr-4">Detected Expense</th>
+              <th class="py-3 pr-4">Region</th>
+              <th class="py-3 pr-4">Assign To</th>
+              <th class="py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="emailInboxRows" class="divide-y divide-slate-800/70"></tbody>
+        </table>
       </div>
     </div>
 
@@ -157,6 +180,7 @@
         </table>
       </div>
     </div>
+
   </div>
 
   <script>
@@ -176,12 +200,14 @@
     const db = firebase.firestore();
 
     let currentUserProfile = null;
-    let tasks = [], expenses = [];
+    let tasks = [], expenses = [], emailInbox = [], teamUsers = [];
+    let listenersStarted = false;
 
     auth.onAuthStateChanged(async user => {
       if (!user) {
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appScreen").classList.add("hidden");
+        currentUserProfile = null;
         return;
       }
       const doc = await db.collection("users").doc(user.uid).get();
@@ -190,7 +216,13 @@
         : { uid: user.uid, email: user.email, name: user.email, role: "Admin", region: "ALL" };
 
       setupUIForRole();
-      startListeners();
+      if (!listenersStarted) {
+        listenersStarted = true;
+        startAllListeners();
+      } else {
+        renderAll();
+        renderEmailInbox();
+      }
     });
 
     function setupUIForRole() {
@@ -213,7 +245,7 @@
       }
     }
 
-    function startListeners() {
+    function startAllListeners() {
       db.collection("tasks").onSnapshot(snap => {
         tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderAll();
@@ -221,6 +253,14 @@
       db.collection("expenses").onSnapshot(snap => {
         expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderAll();
+      });
+      db.collection("users").onSnapshot(snap => {
+        teamUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+        renderEmailInbox();
+      });
+      db.collection("email_inbox").onSnapshot(snap => {
+        emailInbox = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.status === "Unassigned");
+        renderEmailInbox();
       });
     }
 
@@ -273,6 +313,86 @@
         msgEl.className = "text-xs text-rose-400";
         msgEl.textContent = e.message;
       }
+    }
+
+    function renderEmailInbox() {
+      const panel = document.getElementById("emailInboxPanel");
+      if (!panel || !currentUserProfile) return;
+      const canAssign = ["Admin", "Sr Manager IT", "AM IT"].includes(currentUserProfile.role);
+      panel.classList.toggle("hidden", !canAssign);
+
+      const userOptions = teamUsers.length
+        ? teamUsers.map(u => `<option value="${u.name}" data-email="${u.email}">${u.name} (${u.role})</option>`).join("")
+        : `<option value="Ali Raza">Ali Raza</option><option value="Usman Tariq">Usman Tariq</option><option value="Bilal Ahmed">Bilal Ahmed</option>`;
+
+      document.getElementById("emailInboxRows").innerHTML = emailInbox.map(em => `
+        <tr>
+          <td class="py-3 pr-4">
+            <div class="font-medium">${em.subject || "No Subject"}</div>
+            <div class="text-xs text-slate-400">${em.sender || ""} • ${em.receivedAt || ""}</div>
+          </td>
+          <td class="py-3 pr-4 font-semibold gold">${em.detectedAmount ? "Rs. " + Number(em.detectedAmount).toLocaleString() : "-"}</td>
+          <td class="py-3 pr-4">
+            <select id="reg-${em.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
+              <option>Central (Lahore)</option>
+              <option>North (Islamabad)</option>
+              <option>South (Karachi)</option>
+              <option>East (Multan)</option>
+              <option>West (Peshawar)</option>
+            </select>
+          </td>
+          <td class="py-3 pr-4">
+            <select id="usr-${em.id}" class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
+              ${userOptions}
+            </select>
+          </td>
+          <td class="py-3 text-right">
+            <button onclick="assignEmailToTask('${em.id}')" class="btn-gold text-xs px-3 py-1.5 rounded-lg">Assign Task</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" class="py-5 text-center text-slate-500">Koi nayi unassigned email nahi hai.</td></tr>`;
+    }
+
+    async function assignEmailToTask(emailId) {
+      const em = emailInbox.find(e => e.id === emailId);
+      if (!em) return;
+      const region = document.getElementById(`reg-${emailId}`).value;
+      const usrSel = document.getElementById(`usr-${emailId}`);
+      const assignedTo = usrSel.value;
+      const assignedEmail = usrSel.options[usrSel.selectedIndex]?.dataset?.email || "";
+      const taskId = "TASK-" + Date.now();
+      const today = new Date().toISOString().split("T")[0];
+
+      await db.collection("tasks").doc(taskId).set({
+        id: taskId,
+        title: em.subject || "Email Task",
+        description: em.body || "",
+        region,
+        assignedTo,
+        assignedEmail,
+        priority: "Medium",
+        status: "In Progress",
+        date: today,
+        sourceEmailFrom: em.sender || ""
+      });
+
+      if (em.detectedAmount && Number(em.detectedAmount) > 0) {
+        const expId = "EXP-" + Date.now();
+        await db.collection("expenses").doc(expId).set({
+          id: expId,
+          title: "Expense: " + (em.subject || "").slice(0, 40),
+          amount: Number(em.detectedAmount),
+          category: "Hardware",
+          region,
+          engineer: assignedTo,
+          engineerEmail: assignedEmail,
+          status: "Pending",
+          date: today,
+          linkedTaskId: taskId
+        });
+      }
+
+      await db.collection("email_inbox").doc(emailId).update({ status: "Assigned", taskId });
     }
 
     function setExpenseStatus(id, status) {
