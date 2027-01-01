@@ -117,7 +117,7 @@
     <div id="adminPanel" class="hidden card p-5 space-y-4 border-amber-500/30">
       <div>
         <h3 class="text-base font-semibold gold">Admin — Create User & Assign Role</h3>
-        <p class="text-xs text-slate-400">Admin apna session lose kiye baghair Sr Manager IT, AM IT, aur SSE IT accounts bana sakta hai.</p>
+        <p class="text-xs text-slate-400">Admin apna session lose kiye baghair Sr Manager IT, AM IT, SSE IT aur Boss (view only) accounts bana sakta hai.</p>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
         <input id="newName" type="text" placeholder="Full Name" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
@@ -126,7 +126,8 @@
         <select id="newRole" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
           <option value="Sr Manager IT">Sr Manager IT</option>
           <option value="AM IT">AM IT</option>
-          <option value="SSE IT">SSE IT</option>
+          <option value="SSE IT" selected>SSE IT</option>
+          <option value="Boss">Boss (View Only)</option>
         </select>
         <select id="newRegion" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
           <option value="ALL">All Regions</option>
@@ -143,14 +144,26 @@
       </div>
     </div>
 
+    <div id="teamPanel" class="hidden card p-5">
+      <h3 class="text-base font-semibold gold mb-3">Team Working (Selected Month)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-400 uppercase border-b border-slate-800">
+            <tr><th class="py-3 pr-4">Engineer</th><th class="py-3 pr-4">Tasks</th><th class="py-3 pr-4">Done</th><th class="py-3 pr-4">Open</th><th class="py-3 pr-4">Expense</th><th class="py-3 pr-4">Approved</th></tr>
+          </thead>
+          <tbody id="teamRows" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Tasks Table (Manual Add & Assign) -->
     <div class="card p-5">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h3 class="text-base font-semibold">Daily IT Tasks & Activity</h3>
-          <p class="text-xs text-slate-400">Manually naya task add karein aur team member ko dropdown se assign karein.</p>
+          <p class="text-xs text-slate-400">Task ka title click karke working / updates dekhein ya likhein.</p>
         </div>
-        <button onclick="openAddTaskModal()" class="btn-gold text-xs px-3.5 py-2 rounded-lg">+ Add Task</button>
+        <button id="addTaskBtn" onclick="openAddTaskModal()" class="btn-gold text-xs px-3.5 py-2 rounded-lg">+ Add Task</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
@@ -174,7 +187,7 @@
     <div class="card p-5">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-base font-semibold">Expense Tracking</h3>
-        <button onclick="openAddExpenseModal()" class="text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-400 hover:bg-amber-500/10">+ Add Expense</button>
+        <button id="addExpBtn" onclick="openAddExpenseModal()" class="text-xs px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-400 hover:bg-amber-500/10">+ Add Expense</button>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-sm text-left">
@@ -233,12 +246,32 @@
     </div>
   </div>
 
+  <div id="taskModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+    <div class="card p-6 w-full max-w-xl space-y-3">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="tmTitle" class="text-lg font-bold gold"></h3>
+          <p id="tmMeta" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button onclick="closeModal('taskModal')" class="text-xs px-3 py-1 rounded border border-slate-700">Close</button>
+      </div>
+      <div id="tmDesc" class="text-sm text-slate-300 whitespace-pre-wrap max-h-32 overflow-y-auto"></div>
+      <div id="tmLogs" class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs space-y-2 max-h-52 overflow-y-auto"></div>
+      <div id="tmForm" class="space-y-2">
+        <textarea id="tmNote" rows="2" placeholder="Kya kaam kiya? (update likhein)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs"></textarea>
+        <button onclick="addWorkLog()" class="btn-gold w-full py-2 rounded-lg text-xs">Save Update</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= ADD EXPENSE MODAL ================= -->
   <div id="addExpenseModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
     <div class="card p-6 w-full max-w-md space-y-3">
       <h3 class="text-base font-bold gold">Add New Expense</h3>
       <input id="expTitle" type="text" placeholder="Expense Title (e.g. Fuel, Switch Cable)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
       <input id="expAmount" type="number" placeholder="Amount (PKR)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+      <input id="expDate" type="date" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
+      <select id="expTask" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs"></select>
       <select id="expCategory" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs">
         <option>Hardware</option>
         <option>Travel</option>
@@ -327,80 +360,81 @@
     let currentUserProfile = null;
     let tasks = [], expenses = [], emailInbox = [], teamUsers = [];
     let latestCommentData = null;
-    let listenersStarted = false;
+    const MANAGERS = ["Admin", "Sr Manager IT", "AM IT"];
+    let openTaskId = null;
+    const role = () => currentUserProfile?.role;
+    const isManager = () => MANAGERS.includes(role());
+    const seesAll = () => isManager() || role() === "Boss";
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const localDate = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+    const myName = () => currentUserProfile.name || currentUserProfile.email;
+    const sum = list => list.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const listenError = e => alert("Data load nahi hua: " + e.message);
 
-    document.getElementById("monthFilter").value = new Date().toISOString().slice(0, 7);
+    document.getElementById("monthFilter").value = localDate().slice(0, 7);
 
     auth.onAuthStateChanged(async user => {
       if (!user) {
+        if (currentUserProfile) return location.reload(); // pichle user ka data saaf
         document.getElementById("loginScreen").classList.remove("hidden");
         document.getElementById("appScreen").classList.add("hidden");
-        currentUserProfile = null;
         return;
       }
-      const doc = await db.collection("users").doc(user.uid).get();
-      currentUserProfile = doc.exists
-        ? { uid: user.uid, email: user.email, ...doc.data() }
-        : { uid: user.uid, email: user.email, name: user.email, role: "Admin", region: "ALL" };
-
-      setupUIForRole();
-      if (!listenersStarted) {
-        listenersStarted = true;
-        startAllListeners();
-      } else {
-        renderAll();
-        renderEmailInbox();
+      const errEl = document.getElementById("loginError");
+      try {
+        const doc = await db.collection("users").doc(user.uid).get();
+        if (!doc.exists) throw new Error("Is account ko koi role nahi diya gaya. Admin se rabta karein.");
+        currentUserProfile = { ...doc.data(), uid: user.uid, email: user.email };
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove("hidden");
+        return auth.signOut();
       }
+      setupUIForRole();
+      startAllListeners();
     });
 
     function setupUIForRole() {
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appScreen").classList.remove("hidden");
-
-      const r = currentUserProfile.role;
+      const r = role();
+      const show = (id, ok) => document.getElementById(id).classList.toggle("hidden", !ok);
       document.getElementById("roleBadge").textContent = r;
-      document.getElementById("userMeta").textContent = `${currentUserProfile.name || currentUserProfile.email} • ${currentUserProfile.region || "ALL"}`;
-
-      document.getElementById("adminPanel").classList.toggle("hidden", r !== "Admin");
-      document.getElementById("bossCommentForm").classList.toggle("hidden", !["Admin", "Sr Manager IT"].includes(r));
-      document.getElementById("exportBtn").classList.toggle("hidden", !["Admin", "Sr Manager IT", "AM IT"].includes(r));
-      document.getElementById("pdfBtn").classList.toggle("hidden", !["Admin", "Sr Manager IT", "AM IT"].includes(r));
-
+      document.getElementById("userMeta").textContent = `${myName()} • ${currentUserProfile.region || "ALL"}`;
+      show("adminPanel", r === "Admin");
+      show("bossCommentForm", ["Admin", "Sr Manager IT"].includes(r));
+      show("exportBtn", seesAll());
+      show("pdfBtn", seesAll());
+      show("teamPanel", seesAll());
+      show("addTaskBtn", isManager());
+      show("addExpBtn", r !== "Boss");
       const regionSel = document.getElementById("regionFilter");
-      if (currentUserProfile.region && currentUserProfile.region !== "ALL" && r !== "Admin" && r !== "Sr Manager IT") {
+      // SSE ko apna sara data dikhta hai; AM IT apne region tak
+      if (r === "AM IT" && currentUserProfile.region && currentUserProfile.region !== "ALL") {
         regionSel.value = currentUserProfile.region;
         regionSel.disabled = true;
-      } else {
-        regionSel.disabled = false;
       }
     }
 
     function startAllListeners() {
-      db.collection("tasks").onSnapshot(snap => {
-        tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderAll();
-      });
-      db.collection("expenses").onSnapshot(snap => {
-        expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderAll();
-      });
-      db.collection("users").onSnapshot(snap => {
-        teamUsers = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
-        renderEmailInbox();
-      });
-      db.collection("email_inbox").onSnapshot(snap => {
-        emailInbox = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(e => e.status === "Unassigned");
-        renderEmailInbox();
-      });
+      const scoped = (name, field) => seesAll() ? db.collection(name) : db.collection(name).where(field, "==", currentUserProfile.email);
+      const map = snap => snap.docs.map(d => ({ ...d.data(), id: d.id }));
+      scoped("tasks", "assignedEmail").onSnapshot(s => { tasks = map(s); renderAll(); if (openTaskId) renderTaskModal(); }, listenError);
+      scoped("expenses", "engineerEmail").onSnapshot(s => { expenses = map(s); renderAll(); }, listenError);
+      if (seesAll()) {
+        db.collection("users").onSnapshot(s => { teamUsers = s.docs.map(d => ({ ...d.data(), uid: d.id })); renderAll(); renderEmailInbox(); }, listenError);
+      }
+      if (isManager()) {
+        db.collection("email_inbox").onSnapshot(s => { emailInbox = map(s).filter(e => e.status === "Unassigned"); renderAll(); renderEmailInbox(); }, listenError);
+      }
       db.collection("boss_comments").doc("latest").onSnapshot(doc => {
         if (doc.exists) {
           latestCommentData = doc.data();
           document.getElementById("latestBossComment").innerHTML = `
-            <p class="text-slate-100">"${latestCommentData.text || ""}"</p>
-            <p class="text-[10px] text-amber-400 mt-1">— ${latestCommentData.author || "Boss"} (${latestCommentData.updatedAt || ""})</p>
-          `;
+            <p class="text-slate-100">"${esc(latestCommentData.text)}"</p>
+            <p class="text-[10px] text-amber-400 mt-1">— ${esc(latestCommentData.author || "Boss")} (${esc(latestCommentData.updatedAt)})</p>`;
         }
-      });
+      }, listenError);
     }
 
     async function saveBossComment() {
@@ -432,7 +466,7 @@
 
     async function adminCreateUser() {
       const name = document.getElementById("newName").value.trim();
-      const email = document.getElementById("newEmail").value.trim();
+      const email = document.getElementById("newEmail").value.trim().toLowerCase();
       const pass = document.getElementById("newPass").value;
       const role = document.getElementById("newRole").value;
       const region = document.getElementById("newRegion").value;
@@ -466,18 +500,16 @@
     function renderEmailInbox() {
       const panel = document.getElementById("emailInboxPanel");
       if (!panel || !currentUserProfile) return;
-      const canSee = ["Admin", "Sr Manager IT", "AM IT"].includes(currentUserProfile.role);
+      const canSee = isManager();
       panel.classList.toggle("hidden", !canSee);
 
-      const userOptions = teamUsers.length
-        ? teamUsers.map(u => `<option value="${u.name}" data-email="${u.email}">${u.name} (${u.role})</option>`).join("")
-        : `<option value="Faraz Nadeem">Faraz Nadeem</option>`;
+      const userOptions = assigneeOptions();
 
       document.getElementById("emailInboxRows").innerHTML = emailInbox.map(em => `
         <tr>
           <td class="py-3 pr-4">
-            <div class="font-medium">${em.subject || "No Subject"}</div>
-            <div class="text-xs text-slate-400">${em.sender || ""} • ${em.receivedAt || ""}</div>
+            <div class="font-medium">${esc(em.subject || "No Subject")}</div>
+            <div class="text-xs text-slate-400">${esc(em.sender)} • ${esc(em.receivedAt)}</div>
           </td>
           <td class="py-3 pr-4 font-semibold gold">${em.detectedAmount ? "Rs. " + Number(em.detectedAmount).toLocaleString() : "-"}</td>
           <td class="py-3 pr-4">
@@ -512,61 +544,66 @@
     }
 
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-    function openAddExpenseModal() { document.getElementById("addExpenseModal").classList.remove("hidden"); }
+    function assigneeOptions() {
+      return teamUsers.filter(u => u.role !== "Boss")
+        .map(u => `<option value="${esc(u.email)}">${esc(u.name)} (${esc(u.role)})</option>`).join("");
+    }
+
+    function openAddExpenseModal() {
+      document.getElementById("expTask").innerHTML = `<option value="">Kisi task se link nahi</option>` +
+        tasks.map(t => `<option value="${esc(t.id)}">${esc(t.date)} - ${esc(t.title)}</option>`).join("");
+      document.getElementById("expDate").value = localDate();
+      if (currentUserProfile.region && currentUserProfile.region !== "ALL")
+        document.getElementById("expRegion").value = currentUserProfile.region;
+      document.getElementById("addExpenseModal").classList.remove("hidden");
+    }
 
     function openAddTaskModal() {
-      const sel = document.getElementById("tskAssigned");
-      sel.innerHTML = teamUsers.length
-        ? teamUsers.map(u => `<option value="${u.name}" data-email="${u.email}">${u.name} (${u.role})</option>`).join("")
-        : `<option value="${currentUserProfile.name || currentUserProfile.email}" data-email="${currentUserProfile.email}">${currentUserProfile.name || currentUserProfile.email}</option>`;
-      document.getElementById("tskDate").value = new Date().toISOString().slice(0, 10);
+      const opts = assigneeOptions();
+      if (!opts) return alert("Pehle Admin panel se team ke users banayein.");
+      document.getElementById("tskAssigned").innerHTML = opts;
+      document.getElementById("tskDate").value = localDate();
       document.getElementById("addTaskModal").classList.remove("hidden");
     }
 
     async function submitManualExpense() {
       const title = document.getElementById("expTitle").value.trim();
       const amount = Number(document.getElementById("expAmount").value || 0);
-      const category = document.getElementById("expCategory").value;
-      const region = document.getElementById("expRegion").value;
-      if (!title || amount <= 0) return;
+      if (!title || amount <= 0) return alert("Title aur amount likhein.");
+      const task = tasks.find(t => t.id === document.getElementById("expTask").value);
       const expId = "EXP-" + Date.now();
+      // Task se linked expense usi engineer ke naam jata hai jisko task mila
       await db.collection("expenses").doc(expId).set({
-        id: expId, title, amount, category, region,
-        engineer: currentUserProfile.name || currentUserProfile.email,
-        engineerEmail: currentUserProfile.email,
+        id: expId, title, amount,
+        category: document.getElementById("expCategory").value,
+        region: document.getElementById("expRegion").value,
+        engineer: task ? task.assignedTo : myName(),
+        engineerEmail: task ? task.assignedEmail : currentUserProfile.email,
+        linkedTaskId: task ? task.id : "",
         status: "Pending",
-        date: new Date().toISOString().slice(0, 10)
+        date: document.getElementById("expDate").value || localDate()
       });
       document.getElementById("expTitle").value = "";
       document.getElementById("expAmount").value = "";
       closeModal("addExpenseModal");
     }
 
+    function newTask(fields, email) {
+      const u = teamUsers.find(x => x.email === email);
+      const id = "TASK-" + Date.now();
+      return db.collection("tasks").doc(id).set({
+        ...fields, id, assignedTo: u?.name || email, assignedEmail: email,
+        status: "In Progress", logs: [], mailStatus: "Pending", createdBy: myName()
+      }).then(() => id);
+    }
+
     async function submitManualTask() {
-      const title = document.getElementById("tskTitle").value.trim();
-      const description = document.getElementById("tskDesc").value.trim();
-      const usrSel = document.getElementById("tskAssigned");
-      const assignedTo = usrSel.value || currentUserProfile.name;
-      const assignedEmail = usrSel.options[usrSel.selectedIndex]?.dataset?.email || currentUserProfile.email;
-      const date = document.getElementById("tskDate").value || new Date().toISOString().slice(0, 10);
-      const priority = document.getElementById("tskPriority").value;
-      const region = document.getElementById("tskRegion").value;
-      if (!title) return;
-
-      const taskId = "TASK-" + Date.now();
-      await db.collection("tasks").doc(taskId).set({
-        id: taskId,
-        title,
-        description,
-        region,
-        assignedTo,
-        assignedEmail,
-        priority,
-        status: "In Progress",
-        date,
-        createdBy: currentUserProfile.name || currentUserProfile.email
-      });
-
+      const val = id => document.getElementById(id).value.trim();
+      if (!val("tskTitle") || !val("tskAssigned")) return alert("Title aur team member zaroori hain.");
+      await newTask({
+        title: val("tskTitle"), description: val("tskDesc"), region: val("tskRegion"),
+        priority: val("tskPriority"), date: val("tskDate") || localDate()
+      }, val("tskAssigned"));
       document.getElementById("tskTitle").value = "";
       document.getElementById("tskDesc").value = "";
       closeModal("addTaskModal");
@@ -576,47 +613,77 @@
       const em = emailInbox.find(e => e.id === emailId);
       if (!em) return;
       const region = document.getElementById(`reg-${emailId}`).value;
-      const usrSel = document.getElementById(`usr-${emailId}`);
-      const assignedTo = usrSel.value;
-      const assignedEmail = usrSel.options[usrSel.selectedIndex]?.dataset?.email || "";
-      const taskId = "TASK-" + Date.now();
-      const today = new Date().toISOString().slice(0, 10);
-
-      await db.collection("tasks").doc(taskId).set({
-        id: taskId, title: em.subject || "Email Task", description: em.body || "",
-        region, assignedTo, assignedEmail, priority: "Medium", status: "In Progress",
-        date: today, sourceEmailFrom: em.sender || ""
-      });
-
-      if (em.detectedAmount && Number(em.detectedAmount) > 0) {
+      const email = document.getElementById(`usr-${emailId}`).value;
+      if (!email) return alert("Pehle team ke users banayein.");
+      const taskId = await newTask({
+        title: em.subject || "Email Task", description: em.body || "", region,
+        priority: "Medium", date: localDate(), sourceEmailFrom: em.sender || ""
+      }, email);
+      if (Number(em.detectedAmount) > 0) {
         const expId = "EXP-" + Date.now();
         await db.collection("expenses").doc(expId).set({
           id: expId, title: "Expense: " + (em.subject || "").slice(0, 40),
-          amount: Number(em.detectedAmount), category: "Hardware", region,
-          engineer: assignedTo, engineerEmail: assignedEmail, status: "Pending",
-          date: today, linkedTaskId: taskId
+          amount: Number(em.detectedAmount), category: "Other", region,
+          engineer: teamUsers.find(u => u.email === email)?.name || email, engineerEmail: email,
+          status: "Pending", date: localDate(), linkedTaskId: taskId
         });
       }
       await db.collection("email_inbox").doc(emailId).update({ status: "Assigned", taskId });
     }
 
+    function openTask(id) {
+      openTaskId = id;
+      document.getElementById("tmNote").value = "";
+      renderTaskModal();
+      document.getElementById("taskModal").classList.remove("hidden");
+    }
+
+    function renderTaskModal() {
+      const t = tasks.find(x => x.id === openTaskId);
+      if (!t) return;
+      document.getElementById("tmTitle").textContent = t.title;
+      document.getElementById("tmMeta").textContent = `${t.assignedTo} • ${t.date} • ${t.status} • Email: ${t.mailStatus || "-"}`;
+      document.getElementById("tmDesc").textContent = t.description || "";
+      document.getElementById("tmLogs").innerHTML = (t.logs || []).map(l =>
+        `<div><span class="text-amber-400">${esc(l.by)}</span> <span class="text-slate-500">${esc(l.at)}</span><div class="whitespace-pre-wrap">${esc(l.note)}</div></div>`
+      ).join("") || `<span class="text-slate-500">Abhi koi update nahi.</span>`;
+      document.getElementById("tmForm").classList.toggle("hidden", role() === "Boss");
+    }
+
+    async function addWorkLog() {
+      const note = document.getElementById("tmNote").value.trim();
+      if (!note) return;
+      await db.collection("tasks").doc(openTaskId).update({
+        logs: firebase.firestore.FieldValue.arrayUnion({ by: myName(), at: new Date().toLocaleString(), note })
+      });
+      document.getElementById("tmNote").value = "";
+    }
+
+    function resendMail(id) { db.collection("tasks").doc(id).update({ mailStatus: "Pending" }); }
+
     function setExpenseStatus(id, status) { db.collection("expenses").doc(id).update({ status }); }
-    function setTaskStatus(id, status) { db.collection("tasks").doc(id).update({ status }); }
+    function setTaskStatus(id, status) { db.collection("tasks").doc(id).update({ status, completedAt: status === "Completed" ? localDate() : "" }); }
 
     function getFilteredData() {
-      const role = currentUserProfile?.role;
       const region = document.getElementById("regionFilter").value;
       const month = document.getElementById("monthFilter").value;
 
       let fTasks = tasks.filter(t => (!month || (t.date || "").startsWith(month)) && (region === "ALL" || t.region === region));
       let fExpenses = expenses.filter(e => (!month || (e.date || "").startsWith(month)) && (region === "ALL" || e.region === region));
 
-      if (role === "SSE IT") {
-        const myName = (currentUserProfile.name || "").toLowerCase();
-        fTasks = fTasks.filter(t => (t.assignedTo || "").toLowerCase() === myName || (t.assignedEmail || "") === currentUserProfile.email);
-        fExpenses = fExpenses.filter(e => (e.engineer || "").toLowerCase() === myName || (e.engineerEmail || "") === currentUserProfile.email);
-      }
       return { fTasks, fExpenses, month, region };
+    }
+
+    function engineerSummary(fTasks, fExpenses) {
+      const rows = {};
+      const row = (email, name) => rows[email || name] ||= { name: name || email, tasks: 0, done: 0, exp: 0, approved: 0 };
+      teamUsers.filter(u => u.role === "SSE IT").forEach(u => row(u.email, u.name));
+      fTasks.forEach(t => { const r = row(t.assignedEmail, t.assignedTo); r.tasks++; if (t.status === "Completed") r.done++; });
+      fExpenses.filter(e => e.status !== "Rejected").forEach(e => {
+        const r = row(e.engineerEmail, e.engineer); r.exp += Number(e.amount || 0);
+        if (e.status === "Approved") r.approved += Number(e.amount || 0);
+      });
+      return Object.values(rows);
     }
 
     function renderAll() {
@@ -624,8 +691,11 @@
       const { fTasks, fExpenses, month, region } = getFilteredData();
       const canApprove = ["Admin", "Sr Manager IT"].includes(currentUserProfile.role);
 
-      const totalExp = fExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const approvedExp = fExpenses.filter(e => e.status === "Approved").reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalExp = sum(fExpenses.filter(e => e.status !== "Rejected"));
+      const approvedExp = sum(fExpenses.filter(e => e.status === "Approved"));
+      document.getElementById("teamRows").innerHTML = engineerSummary(fTasks, fExpenses).map(r =>
+        `<tr><td class="py-2 pr-4">${esc(r.name)}</td><td class="py-2 pr-4">${r.tasks}</td><td class="py-2 pr-4 text-emerald-400">${r.done}</td><td class="py-2 pr-4 text-sky-400">${r.tasks - r.done}</td><td class="py-2 pr-4 gold">Rs. ${r.exp.toLocaleString()}</td><td class="py-2 pr-4">Rs. ${r.approved.toLocaleString()}</td></tr>`
+      ).join("");
       const pendingCount = fExpenses.filter(e => e.status === "Pending").length;
       const activeTasks = fTasks.filter(t => t.status !== "Completed").length;
       const doneTasks = fTasks.filter(t => t.status === "Completed").length;
@@ -639,15 +709,15 @@
       document.getElementById("execSummaryText").innerHTML =
         `Is mahinay (${month || "All"}) mein total <strong>${fTasks.length}</strong> IT tasks log hue hain jin mein se <strong class="text-emerald-400">${doneTasks}</strong> complete aur <strong class="text-sky-400">${activeTasks}</strong> active hain. ` +
         `Total expenses <strong class="gold">Rs. ${totalExp.toLocaleString()}</strong> record hue (Approved: <strong>Rs. ${approvedExp.toLocaleString()}</strong>), aur <strong class="text-rose-400">${pendingCount}</strong> expense entries approval ke liye pending hain. ` +
-        `Unassigned company emails queue mein <strong>${emailInbox.length}</strong> emails hain.`;
+        (isManager() ? `Unassigned company emails queue mein <strong>${emailInbox.length}</strong> emails hain.` : "");
 
       document.getElementById("expenseRows").innerHTML = fExpenses.map(e => `
         <tr>
-          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${e.date || "-"}</td>
-          <td class="py-3 pr-4 font-medium">${e.title || "-"}</td>
-          <td class="py-3 pr-4 text-slate-300">${e.region || "-"}</td>
-          <td class="py-3 pr-4 text-slate-300">${e.engineer || "-"}</td>
-          <td class="py-3 pr-4 text-slate-400">${e.category || "-"}</td>
+          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${esc(e.date || "-")}</td>
+          <td class="py-3 pr-4 font-medium">${esc(e.title || "-")}</td>
+          <td class="py-3 pr-4 text-slate-300">${esc(e.region || "-")}</td>
+          <td class="py-3 pr-4 text-slate-300">${esc(e.engineer || "-")}</td>
+          <td class="py-3 pr-4 text-slate-400">${esc(e.category || "-")}</td>
           <td class="py-3 pr-4 font-semibold gold whitespace-nowrap">Rs. ${Number(e.amount || 0).toLocaleString()}</td>
           <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded-full ${e.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-400' : e.status === 'Rejected' ? 'bg-rose-500/15 text-rose-400' : 'bg-amber-500/15 text-amber-400'}">${e.status || "Pending"}</span></td>
           <td class="py-3 text-right whitespace-nowrap space-x-1">
@@ -661,16 +731,20 @@
 
       document.getElementById("taskRows").innerHTML = fTasks.map(t => `
         <tr>
-          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${t.date || "-"}</td>
-          <td class="py-3 pr-4 font-medium">${t.title || "-"}</td>
-          <td class="py-3 pr-4 text-slate-300">${t.region || "-"}</td>
-          <td class="py-3 pr-4 text-slate-300">${t.assignedTo || "-"}</td>
+          <td class="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">${esc(t.date || "-")}</td>
+          <td class="py-3 pr-4 font-medium">
+            <button onclick="openTask('${t.id}')" class="text-left underline decoration-slate-600 hover:text-amber-400">${esc(t.title || "-")}</button>
+            <div class="text-[10px] text-slate-500">${(t.logs || []).length} update(s) • Email: ${esc(t.mailStatus || "-")}
+              ${isManager() && t.mailStatus && t.mailStatus !== "Pending" ? `<button onclick="resendMail('${t.id}')" class="text-sky-400 ml-1">Resend</button>` : ""}</div>
+          </td>
+          <td class="py-3 pr-4 text-slate-300">${esc(t.region || "-")}</td>
+          <td class="py-3 pr-4 text-slate-300">${esc(t.assignedTo || "-")}</td>
           <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded ${t.priority === 'High' ? 'bg-rose-500/15 text-rose-400' : 'bg-slate-700/60 text-slate-300'}">${t.priority || "Medium"}</span></td>
           <td class="py-3 pr-4"><span class="text-xs px-2 py-1 rounded-full ${t.status === 'Completed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-sky-500/15 text-sky-400'}">${t.status || "In Progress"}</span></td>
           <td class="py-3 text-right whitespace-nowrap">
-            <button onclick="setTaskStatus('${t.id}', '${t.status === 'Completed' ? 'In Progress' : 'Completed'}')" class="text-xs px-2.5 py-1 rounded border border-slate-700 hover:bg-slate-800">
+            ${role() === "Boss" ? `<span class="text-xs text-slate-500">View Only</span>` : `<button onclick="setTaskStatus('${t.id}', '${t.status === 'Completed' ? 'In Progress' : 'Completed'}')" class="text-xs px-2.5 py-1 rounded border border-slate-700 hover:bg-slate-800">
               ${t.status === 'Completed' ? 'Reopen' : 'Mark Done'}
-            </button>
+            </button>`}
           </td>
         </tr>
       `).join("") || `<tr><td colspan="7" class="py-6 text-center text-slate-500">Is month mein koi task nahi hai.</td></tr>`;
@@ -680,8 +754,8 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       const { fExpenses, fTasks, month, region } = getFilteredData();
-      const totalExp = fExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      const approvedExp = fExpenses.filter(e => e.status === "Approved").reduce((s, e) => s + Number(e.amount || 0), 0);
+      const byDate = (a, b) => (a.date || "").localeCompare(b.date || "");
+      const money = n => Number(n || 0).toLocaleString();
 
       doc.setFillColor(10, 13, 18);
       doc.rect(0, 0, 210, 32, "F");
@@ -690,37 +764,44 @@
       doc.text("LHR Daily Progress", 14, 15);
       doc.setTextColor(226, 232, 240);
       doc.setFontSize(10);
-      doc.text(`Monthly Expense & Progress Report  |  Month: ${month || "All"}  |  Region: ${region}`, 14, 24);
+      doc.text(`Monthly Working & Expense Report  |  Month: ${month || "All"}  |  Region: ${region}`, 14, 24);
 
       doc.setTextColor(30, 41, 59);
       doc.setFontSize(11);
-      doc.text(`Total Expenses: Rs. ${totalExp.toLocaleString()}`, 14, 42);
-      doc.text(`Approved Expenses: Rs. ${approvedExp.toLocaleString()}`, 80, 42);
-      doc.text(`Tasks: ${fTasks.filter(t => t.status === "Completed").length} Done / ${fTasks.length} Total`, 148, 42);
+      doc.text(`Total Expense: Rs. ${money(sum(fExpenses.filter(e => e.status !== "Rejected")))}`, 14, 42);
+      doc.text(`Approved: Rs. ${money(sum(fExpenses.filter(e => e.status === "Approved")))}`, 84, 42);
+      doc.text(`Tasks: ${fTasks.filter(t => t.status === "Completed").length} Done / ${fTasks.length} Total`, 146, 42);
 
-      if (latestCommentData && latestCommentData.text) {
+      let y = 50;
+      if (latestCommentData?.text) {
         doc.setFontSize(9.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text(`Boss Comment: "${latestCommentData.text}" — ${latestCommentData.author || "Boss"}`, 14, 50, { maxWidth: 180 });
+        const lines = doc.splitTextToSize(`Latest Boss Comment: "${latestCommentData.text}" - ${latestCommentData.author || "Boss"}`, 182);
+        doc.text(lines, 14, y);
+        y += lines.length * 4.5 + 4;
       }
 
-      doc.autoTable({
-        startY: latestCommentData?.text ? 58 : 50,
-        head: [["Date", "Title", "Region", "Engineer", "Category", "Amount (PKR)", "Status"]],
-        body: fExpenses.map(e => [
-          e.date || "-",
-          e.title || "-",
-          e.region || "-",
-          e.engineer || "-",
-          e.category || "-",
-          Number(e.amount || 0).toLocaleString(),
-          e.status || "Pending"
-        ]),
-        headStyles: { fillColor: [18, 23, 32], textColor: [245, 158, 11] },
-        styles: { fontSize: 8.5 }
-      });
+      const section = (title, head, body) => {
+        if (y > 260) { doc.addPage(); y = 16; }
+        doc.setFontSize(12);
+        doc.setTextColor(30, 41, 59);
+        doc.text(title, 14, y);
+        doc.autoTable({
+          startY: y + 3, head: [head], body,
+          headStyles: { fillColor: [18, 23, 32], textColor: [245, 158, 11] },
+          styles: { fontSize: 8.5, overflow: "linebreak" }
+        });
+        y = doc.lastAutoTable.finalY + 10;
+      };
 
-      doc.save(`LHR_Daily_Progress_Expenses_${month || "All"}.pdf`);
+      section("Team Summary", ["Engineer", "Tasks", "Done", "Open", "Expense (PKR)", "Approved (PKR)"],
+        engineerSummary(fTasks, fExpenses).map(r => [r.name, r.tasks, r.done, r.tasks - r.done, money(r.exp), money(r.approved)]));
+      section("Tasks & Working", ["Date", "Task", "Engineer", "Status", "Work Done"],
+        [...fTasks].sort(byDate).map(t => [t.date || "-", t.title || "-", t.assignedTo || "-", t.status || "-",
+          (t.logs || []).map(l => `${l.by}: ${l.note}`).join("\n") || "-"]));
+      section("Expenses", ["Date", "Title", "Engineer", "Category", "Amount (PKR)", "Status"],
+        [...fExpenses].sort(byDate).map(e => [e.date || "-", e.title || "-", e.engineer || "-", e.category || "-", money(e.amount), e.status || "Pending"]));
+
+      doc.save(`LHR_Monthly_Report_${month || "All"}.pdf`);
     }
 
     function exportRegionCSV() {
@@ -735,7 +816,7 @@
       fExpenses.forEach(e => {
         const r = e.region || "Unknown";
         regions[r] = regions[r] || { totalTasks: 0, completedTasks: 0, totalExp: 0, approvedExp: 0 };
-        regions[r].totalExp += Number(e.amount || 0);
+        if (e.status !== "Rejected") regions[r].totalExp += Number(e.amount || 0);
         if (e.status === "Approved") regions[r].approvedExp += Number(e.amount || 0);
       });
       let csv = "\uFEFFRegion,Total Tasks,Completed Tasks,Total Expense (PKR),Approved Expense (PKR)\n";
